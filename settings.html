@@ -87,7 +87,7 @@ button{ font:inherit; }
 .inputs{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 .f{ min-width:0; margin:0; padding:0; border:0; }
 .f > label, .f > legend{ display:block; font-weight:600; font-size:14px; margin:0 0 4px; padding:0; }
-input[type=number], input[type=text], select, textarea{
+input[type=number], input[type=text], input[type=password], select, textarea{
   width:100%; font:inherit; font-size:16px; color:var(--ink); background:var(--surface);
   border:1px solid var(--line); border-radius:8px; padding:8px 10px; min-height:40px;
 }
@@ -203,12 +203,12 @@ a.btn{ text-decoration:none; display:inline-block; }
     <fieldset class="set-group">
       <legend>Bag making</legend>
       <div class="grid2">
-        <div><label for="sFlap">Extra flap (inch)</label><input id="sFlap" type="number" inputmode="decimal" step="0.25" min="0"></div>
+        <div><label for="sFlap">Default flap (inch)</label><input id="sFlap" type="number" inputmode="decimal" step="0.25" min="0"></div>
         <div><label for="sWaste">Wastage (%)</label><input id="sWaste" type="number" inputmode="decimal" step="0.5" min="0"></div>
         <div><label for="sMicrons">Bag micron choices</label><input id="sMicrons" type="text" inputmode="numeric" autocomplete="off"></div>
         <div><label for="sPal">Pal micron (default)</label><input id="sPal" type="number" inputmode="decimal" step="1" min="0"></div>
       </div>
-      <p class="hint">Bag micron choices: separate with commas, like 29, 37, 51. Wastage adds extra plastic cost; keep 0 if not needed.</p>
+      <p class="hint">Bag micron choices: separate with commas, like 29, 37, 51. Wastage adds extra plastic cost; keep 0 if not needed. Default flap is used for custom sizes and new size rows.</p>
     </fieldset>
 
     <fieldset class="set-group">
@@ -248,13 +248,13 @@ a.btn{ text-decoration:none; display:inline-block; }
     </fieldset>
 
     <fieldset class="set-group">
-      <legend>Bag sizes and labour & profit</legend>
+      <legend>Bag sizes, flap and labour & profit</legend>
       <table class="sizetbl">
-        <thead><tr><th scope="col">Width (in)</th><th scope="col">Depth (in)</th><th scope="col">Labour & profit (₹ per 1000)</th><th scope="col"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Remove</span></th></tr></thead>
+        <thead><tr><th scope="col">Width (in)</th><th scope="col">Depth (in)</th><th scope="col">Flap (in)</th><th scope="col">Labour & profit (₹ per 1000)</th><th scope="col"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Remove</span></th></tr></thead>
         <tbody id="sizeRows"></tbody>
       </table>
       <button type="button" class="btn" id="addSize">+ Add size</button>
-      <p class="hint">Each size has its own labour & profit. A custom size uses the default labour & profit from Charges above.</p>
+      <p class="hint">Each size has its own flap and labour & profit. A custom size uses the default flap (Bag making) and the default labour & profit (Charges).</p>
     </fieldset>
   </div>
   <div class="dlg-foot">
@@ -296,12 +296,15 @@ a.btn{ text-decoration:none; display:inline-block; }
     o.tapeUnit = ['per1000','meter','inch'].indexOf(x.tapeUnit) >= 0 ? x.tapeUnit : d.tapeUnit;
     o.wastagePct = nonNeg(x.wastagePct, d.wastagePct);
     o.sizes = Array.isArray(x.sizes) ? x.sizes.map(function(p){
-      if (Array.isArray(p)) return { w:Number(p[0]), d:Number(p[1]), labour: p.length > 2 ? Number(p[2]) : NaN };
-      if (p && typeof p === 'object') return { w:Number(p.w), d:Number(p.d), labour:Number(p.labour) };
+      if (Array.isArray(p)) return { w:Number(p[0]), d:Number(p[1]), labour: p.length > 2 ? Number(p[2]) : NaN, flap: p.length > 3 ? Number(p[3]) : NaN };
+      if (p && typeof p === 'object') return { w:Number(p.w), d:Number(p.d), labour:Number(p.labour), flap:Number(p.flap) };
       return null;
     }).filter(function(p){ return p && p.w > 0 && p.d > 0; }) : [];
-    if (!o.sizes.length) o.sizes = d.sizes.map(function(p){ return { w:p[0], d:p[1], labour:NaN }; });
-    o.sizes.forEach(function(p){ if (!(isFinite(p.labour) && p.labour >= 0)) p.labour = o.labourPer1000; });
+    if (!o.sizes.length) o.sizes = d.sizes.map(function(p){ return { w:p[0], d:p[1], labour:NaN, flap:NaN }; });
+    o.sizes.forEach(function(p){
+      if (!(isFinite(p.labour) && p.labour >= 0)) p.labour = o.labourPer1000;
+      if (!(isFinite(p.flap) && p.flap >= 0)) p.flap = o.flap;
+    });
     o.updatedAt = Number(x.updatedAt) > 0 ? Number(x.updatedAt) : 0;
     return o;
   }
@@ -362,6 +365,7 @@ a.btn{ text-decoration:none; display:inline-block; }
     }
     tr.appendChild(inp(p.w, 'Width in inch', '0.25'));
     tr.appendChild(inp(p.d, 'Depth in inch', '0.25'));
+    tr.appendChild(inp(p.flap, 'Flap in inch', '0.25'));
     tr.appendChild(inp(p.labour, 'Labour and profit, rupees per 1000 bags', '0.5'));
     var td = document.createElement('td');
     var b = document.createElement('button');
@@ -394,13 +398,13 @@ a.btn{ text-decoration:none; display:inline-block; }
     var trs = $('sizeRows').querySelectorAll('tr');
     for (var i = 0; i < trs.length; i++){
       var ins = trs[i].querySelectorAll('input');
-      var rw = ins[0].value.trim(), rd = ins[1].value.trim(), rl = ins[2].value.trim();
-      if (rw === '' && rd === '' && rl === '') continue;
-      var a = Number(rw), b = Number(rd), l = Number(rl);
-      if (!(a > 0) || !(b > 0) || rl === '' || !isFinite(l) || l < 0){ badRow = true; continue; }
-      if (!sizes.some(function(p){ return p.w === a && p.d === b; })) sizes.push({ w:a, d:b, labour:l });
+      var rw = ins[0].value.trim(), rd = ins[1].value.trim(), rf = ins[2].value.trim(), rl = ins[3].value.trim();
+      if (rw === '' && rd === '' && rf === '' && rl === '') continue;
+      var a = Number(rw), b = Number(rd), fl = Number(rf), l = Number(rl);
+      if (!(a > 0) || !(b > 0) || rf === '' || !isFinite(fl) || fl < 0 || rl === '' || !isFinite(l) || l < 0){ badRow = true; continue; }
+      if (!sizes.some(function(p){ return p.w === a && p.d === b; })) sizes.push({ w:a, d:b, flap:fl, labour:l });
     }
-    if (badRow) errs.push('Bag sizes (fill width, depth and labour & profit in every row)');
+    if (badRow) errs.push('Bag sizes (fill width, depth, flap and labour & profit in every row)');
     else if (!sizes.length) errs.push('Bag sizes (add at least one)');
     out.sizes = sizes;
     return { ok: errs.length === 0, errs: errs, value: out };
@@ -422,7 +426,7 @@ a.btn{ text-decoration:none; display:inline-block; }
   $('sCancel').addEventListener('click', function(){ if (setupMode) closeSetupTab(); else closeDlg(); });
   $('addSize').addEventListener('click', function(){
     var dv = $('sLabour').value.trim();
-    var r = sizeRow({ w:'', d:'', labour: dv });
+    var r = sizeRow({ w:'', d:'', flap: $('sFlap').value.trim(), labour: dv });
     $('sizeRows').appendChild(r);
     r.querySelector('input').focus();
   });

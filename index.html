@@ -87,7 +87,7 @@ button{ font:inherit; }
 .inputs{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 .f{ min-width:0; margin:0; padding:0; border:0; }
 .f > label, .f > legend{ display:block; font-weight:600; font-size:14px; margin:0 0 4px; padding:0; }
-input[type=number], input[type=text], select, textarea{
+input[type=number], input[type=text], input[type=password], select, textarea{
   width:100%; font:inherit; font-size:16px; color:var(--ink); background:var(--surface);
   border:1px solid var(--line); border-radius:8px; padding:8px 10px; min-height:40px;
 }
@@ -209,7 +209,7 @@ a.btn{ text-decoration:none; display:inline-block; }
       <h2 id="orderHeading" style="margin-bottom:8px">Order details</h2>
       <div class="inputs">
         <div class="f">
-          <label for="size">Bag size (inch)</label>
+          <label for="size">Bag size <span class="palmic">(inch, flap <span id="flapShow">1</span> in)</span></label>
           <select id="size"></select>
           <div class="custom" id="customRow" hidden>
             <input id="cw" type="number" inputmode="decimal" min="0" step="0.25" aria-label="Width in inch" placeholder="Width">
@@ -265,7 +265,17 @@ a.btn{ text-decoration:none; display:inline-block; }
     </section>
   </div>
 
-  <!-- Column 2: bag layout and weight -->
+  <!-- Column 2: price breakdown -->
+  <div class="col c3">
+    <section class="card" aria-labelledby="priceHeading">
+      <div class="block">
+        <h2 id="priceHeading">Price for 1000 bags</h2>
+        <div id="priceRows"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Column 3: bag layout and weight -->
   <div class="col c2">
     <section class="card" aria-labelledby="weightHeading">
       <h2 id="weightHeading">Weight for 1000 bags</h2>
@@ -274,16 +284,6 @@ a.btn{ text-decoration:none; display:inline-block; }
         <figcaption id="diagramCap"></figcaption>
       </figure>
       <div id="weightRows"></div>
-    </section>
-  </div>
-
-  <!-- Column 3: price and order -->
-  <div class="col c3">
-    <section class="card" aria-labelledby="priceHeading">
-      <div class="block">
-        <h2 id="priceHeading">Price for 1000 bags</h2>
-        <div id="priceRows"></div>
-      </div>
     </section>
   </div>
 </main>
@@ -319,12 +319,15 @@ a.btn{ text-decoration:none; display:inline-block; }
     o.tapeUnit = ['per1000','meter','inch'].indexOf(x.tapeUnit) >= 0 ? x.tapeUnit : d.tapeUnit;
     o.wastagePct = nonNeg(x.wastagePct, d.wastagePct);
     o.sizes = Array.isArray(x.sizes) ? x.sizes.map(function(p){
-      if (Array.isArray(p)) return { w:Number(p[0]), d:Number(p[1]), labour: p.length > 2 ? Number(p[2]) : NaN };
-      if (p && typeof p === 'object') return { w:Number(p.w), d:Number(p.d), labour:Number(p.labour) };
+      if (Array.isArray(p)) return { w:Number(p[0]), d:Number(p[1]), labour: p.length > 2 ? Number(p[2]) : NaN, flap: p.length > 3 ? Number(p[3]) : NaN };
+      if (p && typeof p === 'object') return { w:Number(p.w), d:Number(p.d), labour:Number(p.labour), flap:Number(p.flap) };
       return null;
     }).filter(function(p){ return p && p.w > 0 && p.d > 0; }) : [];
-    if (!o.sizes.length) o.sizes = d.sizes.map(function(p){ return { w:p[0], d:p[1], labour:NaN }; });
-    o.sizes.forEach(function(p){ if (!(isFinite(p.labour) && p.labour >= 0)) p.labour = o.labourPer1000; });
+    if (!o.sizes.length) o.sizes = d.sizes.map(function(p){ return { w:p[0], d:p[1], labour:NaN, flap:NaN }; });
+    o.sizes.forEach(function(p){
+      if (!(isFinite(p.labour) && p.labour >= 0)) p.labour = o.labourPer1000;
+      if (!(isFinite(p.flap) && p.flap >= 0)) p.flap = o.flap;
+    });
     o.updatedAt = Number(x.updatedAt) > 0 ? Number(x.updatedAt) : 0;
     return o;
   }
@@ -360,17 +363,19 @@ a.btn{ text-decoration:none; display:inline-block; }
     if (o.size !== 'custom'){
       for (var i = 0; i < S.sizes.length; i++){
         var p = S.sizes[i];
-        if (key(p.w, p.d) === o.size) return { v:p.labour, custom:false };
+        if (key(p.w, p.d) === o.size) return { v:p.labour, flap:p.flap, custom:false };
       }
     }
-    return { v:S.labourPer1000, custom:true };
+    return { v:S.labourPer1000, flap:S.flap, custom:true };
   }
 
   // ---------- calculation ----------
   function calc(S, o){
     var W = o.w, D = o.d;
     var K = o.material === 'ldpe' ? S.kLDPE : S.kPP;
-    var roll = 2 * D + S.flap;
+    var lab = labourFor(S, o);
+    var flap = lab.flap;
+    var roll = 2 * D + flap;
     var bagKg = W * roll * o.micron / K;
     var pm = Number(o.palMicron) > 0 ? Number(o.palMicron) : S.palMicron;
     var palKg = o.pal ? W * D * pm / K : 0;
@@ -379,7 +384,6 @@ a.btn{ text-decoration:none; display:inline-block; }
     var rate = Number(o.rate);
     var hasRate = o.rate !== '' && o.rate != null && isFinite(rate) && rate > 0;
     var plastic = hasRate ? usedKg * rate : 0;
-    var lab = labourFor(S, o);
     var labour = lab.v;
     var tapeIn = o.tape ? 1000 * W : 0;
     var tapeM = tapeIn * 0.0254;
@@ -391,7 +395,7 @@ a.btn{ text-decoration:none; display:inline-block; }
     }
     var total = plastic + labour + tape;
     return {
-      W:W, D:D, K:K, pm:pm, roll:roll, bagKg:bagKg, palKg:palKg, netKg:netKg, usedKg:usedKg,
+      W:W, D:D, K:K, pm:pm, flap:flap, roll:roll, bagKg:bagKg, palKg:palKg, netKg:netKg, usedKg:usedKg,
       rate:rate, hasRate:hasRate, plastic:plastic, labour:labour, labourCustom:lab.custom,
       tapeIn:tapeIn, tapeM:tapeM, tape:tape, total:total,
       perPiece: total / 1000, perKg: netKg > 0 ? total / netKg : 0
@@ -521,19 +525,20 @@ a.btn{ text-decoration:none; display:inline-block; }
     }
 
     // diagram
-    $('diagram').innerHTML = diagram(c.W, c.D, S.flap, O.tape);
-    $('diagramCap').textContent = 'Roll width ' + fN(c.D) + ' + ' + fN(c.D) + ' + ' + fN(S.flap) + ' = ' + fN(c.roll) + ' in' + (O.pal ? ', plus pal ' + fN(c.W) + ' × ' + fN(c.D) + ' in' : '');
+    $('diagram').innerHTML = diagram(c.W, c.D, c.flap, O.tape);
+    $('diagramCap').textContent = 'Roll width ' + fN(c.D) + ' + ' + fN(c.D) + ' + ' + fN(c.flap) + ' = ' + fN(c.roll) + ' in' + (O.pal ? ', plus pal ' + fN(c.W) + ' × ' + fN(c.D) + ' in' : '');
 
     // everything below is for the entered quantity (1000 bags when it is empty)
     var qq = Math.floor(Number(O.qty)); if (!(qq > 0)) qq = 1000;
     var f = qq / 1000, qLabel = qq.toLocaleString('en-IN');
     var one = qq === 1000, xf = one ? '' : ' × ' + fN(f, 3);
+    $('flapShow').textContent = fN(c.flap);
     $('weightHeading').textContent = 'Weight for ' + qLabel + ' bags';
     $('priceHeading').textContent = 'Price for ' + qLabel + ' bags';
 
     // weight
     var w = [];
-    w.push(row('Roll width', fN(c.D) + ' + ' + fN(c.D) + ' + ' + fN(S.flap) + ' flap', fN(c.roll) + ' in'));
+    w.push(row('Roll width', fN(c.D) + ' + ' + fN(c.D) + ' + ' + fN(c.flap) + ' flap', fN(c.roll) + ' in'));
     w.push(row('Bag film (' + fN(O.micron) + ' micron)', fN(c.W) + ' × ' + fN(c.roll) + ' × ' + fN(O.micron) + ' ÷ ' + fN(c.K) + ' (' + Kname + ')' + (one ? '' : ' = ' + fKg(c.bagKg) + ' per 1000' + xf), fKg(c.bagKg * f)));
     if (O.pal) w.push(row('Pal (' + fN(c.pm) + ' micron)', fN(c.W) + ' × ' + fN(c.D) + ' × ' + fN(c.pm) + ' ÷ ' + fN(c.K) + (one ? '' : ' = ' + fKg(c.palKg) + ' per 1000' + xf), fKg(c.palKg * f)));
     var totHow = O.pal ? 'Bag film + pal' : '';
