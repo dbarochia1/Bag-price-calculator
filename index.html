@@ -173,8 +173,22 @@ dialog::backdrop{ background:rgba(8,16,20,.55); }
 .sync{ margin:3px 0 0; font-size:13px; font-weight:600; color:var(--accent); }
 .sync.bad{ color:var(--error); }
 .ghnote{ margin:0 0 10px; font-size:14px; }
+
+/* Settings opened as its own page (new tab) */
+body.setup .top, body.setup .layout{ display:none; }
+.setup-page{ max-width:760px; margin:0 auto; padding:16px 12px 0; }
+.setup-page .dlg-head{ padding:0 0 12px; }
+.setup-page .dlg-head h2{ font-size:26px; }
+.setup-page .dlg-body{ padding:0; overflow:visible; display:grid; gap:12px; }
+.setup-page .set-group{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 14px 14px; margin:0; }
+.setup-page .set-group legend{ float:left; width:100%; margin-bottom:8px; }
+.setup-page .set-group legend + *{ clear:both; }
+.setup-page .dlg-foot{ position:sticky; bottom:0; background:var(--bg); margin-top:12px; padding:12px 0 calc(12px + env(safe-area-inset-bottom, 0px)); }
+.setup-status{ flex-basis:100%; margin:0 0 2px; }
 .err:empty{ display:none; }
 @media (max-width:420px){ .set-group .grid2{ grid-template-columns:1fr; } }
+a.btn{ text-decoration:none; display:inline-block; }
+.backlink{ display:inline-block; margin-top:6px; font-weight:600; color:var(--accent); }
 </style>
 </head>
 <body>
@@ -185,7 +199,7 @@ dialog::backdrop{ background:rgba(8,16,20,.55); }
     <p>Weight and price for every 1000 bags</p>
     <p class="sync" id="syncText" role="status" hidden></p>
   </div>
-  <button type="button" class="btn" id="openSettings">Settings</button>
+  <a class="btn" id="openSettings" href="settings.html" target="bagcalcSetup">Settings</a>
 </header>
 
 <main class="layout">
@@ -278,78 +292,6 @@ dialog::backdrop{ background:rgba(8,16,20,.55); }
   </div>
 </main>
 
-<dialog id="settingsDlg" aria-labelledby="settingsHeading">
-  <div class="dlg-head">
-    <h2 id="settingsHeading">Settings</h2>
-    <p>Set these once. They are saved on this device.</p>
-  </div>
-  <div class="dlg-body">
-    <p class="err" id="sErr" role="alert"></p>
-
-    <fieldset class="set-group">
-      <legend>Bag making</legend>
-      <div class="grid2">
-        <div><label for="sFlap">Extra flap (inch)</label><input id="sFlap" type="number" inputmode="decimal" step="0.25" min="0"></div>
-        <div><label for="sWaste">Wastage (%)</label><input id="sWaste" type="number" inputmode="decimal" step="0.5" min="0"></div>
-        <div><label for="sMicrons">Bag micron choices</label><input id="sMicrons" type="text" inputmode="numeric" autocomplete="off"></div>
-        <div><label for="sPal">Pal micron (default)</label><input id="sPal" type="number" inputmode="decimal" step="1" min="0"></div>
-      </div>
-      <p class="hint">Bag micron choices: separate with commas, like 29, 37, 51. Wastage adds extra plastic cost; keep 0 if not needed.</p>
-    </fieldset>
-
-    <fieldset class="set-group">
-      <legend>Weight constant</legend>
-      <div class="grid2">
-        <div><label for="sKpp">PP / BOPP</label><input id="sKpp" type="number" inputmode="decimal" step="1" min="1"></div>
-        <div><label for="sKldpe">LDPE</label><input id="sKldpe" type="number" inputmode="decimal" step="1" min="1"></div>
-      </div>
-      <p class="hint">Weight of 1000 bags (kg) = width × roll width × micron ÷ this number.</p>
-    </fieldset>
-
-    <fieldset class="set-group">
-      <legend>Charges</legend>
-      <div class="grid2">
-        <div><label for="sLabour">Default labour & profit (₹ per 1000)</label><input id="sLabour" type="number" inputmode="decimal" step="0.5" min="0"></div>
-      </div>
-      <div class="taperow">
-        <div><label for="sTape">Tape rate (₹)</label><input id="sTape" type="number" inputmode="decimal" step="0.1" min="0"></div>
-        <div><label for="sTapeUnit">Tape rate is</label>
-          <select id="sTapeUnit">
-            <option value="per1000">per inch of bag width, per 1000 bags</option>
-            <option value="meter">per meter of tape</option>
-            <option value="inch">per inch of tape, every bag</option>
-          </select>
-        </div>
-      </div>
-    </fieldset>
-
-    <fieldset class="set-group">
-      <legend>Share settings through GitHub</legend>
-      <p class="ghnote" id="ghNote"></p>
-      <div class="grid2">
-        <div><label for="gRepo">Repository (owner/name)</label><input id="gRepo" type="text" autocomplete="off" spellcheck="false" placeholder="username/bag-calculator"></div>
-        <div><label for="gToken">GitHub token</label><input id="gToken" type="password" autocomplete="off" spellcheck="false" placeholder="Only on devices that change settings"></div>
-      </div>
-      <p class="hint">With a token, Save settings also saves them to settings.json in the repository, and every device loads them from there. The token stays on this device only. Leave it empty on devices that should only read settings.</p>
-    </fieldset>
-
-    <fieldset class="set-group">
-      <legend>Bag sizes and labour & profit</legend>
-      <table class="sizetbl">
-        <thead><tr><th scope="col">Width (in)</th><th scope="col">Depth (in)</th><th scope="col">Labour & profit (₹ per 1000)</th><th scope="col"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Remove</span></th></tr></thead>
-        <tbody id="sizeRows"></tbody>
-      </table>
-      <button type="button" class="btn" id="addSize">+ Add size</button>
-      <p class="hint">Each size has its own labour & profit. A custom size uses the default labour & profit from Charges above.</p>
-    </fieldset>
-  </div>
-  <div class="dlg-foot">
-    <button type="button" class="btn reset" id="sReset">Reset to defaults</button>
-    <button type="button" class="btn" id="sCancel">Cancel</button>
-    <button type="button" class="btn btn-primary" id="sSave">Save settings</button>
-  </div>
-</dialog>
-
 <script>
 (function(){
   'use strict';
@@ -398,6 +340,8 @@ dialog::backdrop{ background:rgba(8,16,20,.55); }
   var KG = 'bagcalc.github.v1';
   var G = Object.assign({ repo:'', token:'' }, lsGet(KG) || {});
   var onPages = /\.github\.io$/i.test(location.hostname);
+  var inFrame; try { inFrame = window.self !== window.top; } catch(e){ inFrame = true; }
+  var setupMode = false;
   function detectRepo(){
     var m = location.hostname.match(/^([^.]+)\.github\.io$/i);
     if (!m) return '';
@@ -657,130 +601,9 @@ dialog::backdrop{ background:rgba(8,16,20,.55); }
   $('rate').addEventListener('input', function(e){ O.rate = e.target.value; saveOrder(); render(); });
   $('qty').addEventListener('input', function(e){ O.qty = e.target.value; saveOrder(); render(); });
 
-  // ---------- settings ----------
-  var dlg = $('settingsDlg');
-  function fillSettingsForm(src){
-    $('sFlap').value = src.flap;
-    $('sWaste').value = src.wastagePct;
-    $('sMicrons').value = src.microns.join(', ');
-    $('sPal').value = src.palMicron;
-    $('sKpp').value = src.kPP;
-    $('sKldpe').value = src.kLDPE;
-    $('sLabour').value = src.labourPer1000;
-    $('sTape').value = src.tapeRate;
-    $('sTapeUnit').value = src.tapeUnit;
-    var tb = $('sizeRows'); tb.textContent = '';
-    src.sizes.forEach(function(p){ tb.appendChild(sizeRow(p)); });
-    $('sErr').textContent = '';
-  }
-  function sizeRow(p){
-    var tr = document.createElement('tr');
-    function inp(val, label, step){
-      var td = document.createElement('td');
-      var i = document.createElement('input');
-      i.type = 'number'; i.inputMode = 'decimal'; i.min = '0'; i.step = step;
-      i.value = (val === '' || val == null || (typeof val === 'number' && isNaN(val))) ? '' : val;
-      i.setAttribute('aria-label', label);
-      td.appendChild(i); return td;
-    }
-    tr.appendChild(inp(p.w, 'Width in inch', '0.25'));
-    tr.appendChild(inp(p.d, 'Depth in inch', '0.25'));
-    tr.appendChild(inp(p.labour, 'Labour and profit, rupees per 1000 bags', '0.5'));
-    var td = document.createElement('td');
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'rm'; b.textContent = '✕'; b.setAttribute('aria-label', 'Remove this size');
-    b.addEventListener('click', function(){ tr.remove(); });
-    td.appendChild(b); tr.appendChild(td);
-    return tr;
-  }
-  function readSettingsForm(){
-    var errs = [];
-    function num(id, label, allowZero){
-      var raw = $(id).value.trim(); var n = Number(raw);
-      if (raw === '' || !isFinite(n) || n < 0 || (!allowZero && n === 0)){ errs.push(label); return null; }
-      return n;
-    }
-    var out = {};
-    out.flap = num('sFlap', 'Extra flap', true);
-    out.wastagePct = num('sWaste', 'Wastage', true);
-    out.palMicron = num('sPal', 'Pal micron', false);
-    out.kPP = num('sKpp', 'PP / BOPP constant', false);
-    out.kLDPE = num('sKldpe', 'LDPE constant', false);
-    out.labourPer1000 = num('sLabour', 'Labour & profit', true);
-    out.tapeRate = num('sTape', 'Tape rate', true);
-    out.tapeUnit = $('sTapeUnit').value;
-    var mics = $('sMicrons').value.split(/[,\s]+/).map(Number).filter(function(n){ return isFinite(n) && n > 0; });
-    mics = mics.filter(function(n, i){ return mics.indexOf(n) === i; }).sort(function(a, b){ return a - b; });
-    if (!mics.length) errs.push('Micron choices');
-    out.microns = mics;
-    var sizes = [], badRow = false;
-    var trs = $('sizeRows').querySelectorAll('tr');
-    for (var i = 0; i < trs.length; i++){
-      var ins = trs[i].querySelectorAll('input');
-      var rw = ins[0].value.trim(), rd = ins[1].value.trim(), rl = ins[2].value.trim();
-      if (rw === '' && rd === '' && rl === '') continue;
-      var a = Number(rw), b = Number(rd), l = Number(rl);
-      if (!(a > 0) || !(b > 0) || rl === '' || !isFinite(l) || l < 0){ badRow = true; continue; }
-      if (!sizes.some(function(p){ return p.w === a && p.d === b; })) sizes.push({ w:a, d:b, labour:l });
-    }
-    if (badRow) errs.push('Bag sizes (fill width, depth and labour & profit in every row)');
-    else if (!sizes.length) errs.push('Bag sizes (add at least one)');
-    out.sizes = sizes;
-    return { ok: errs.length === 0, errs: errs, value: out };
-  }
-  function closeDlg(){ if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
-  $('openSettings').addEventListener('click', function(){
-    fillSettingsForm(S);
-    $('gRepo').value = G.repo;
-    $('gToken').value = G.token;
-    $('ghNote').textContent = onPages
-      ? (G.token ? 'This device has a token, so saving here updates settings for every device.' : 'This device has no token, so changes saved here stay on this device and are replaced by the shared settings next time the page opens.')
-      : 'Sharing works when the calculator is opened from its GitHub Pages link. Here, settings are saved on this device only.';
-    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
-  });
-  $('sCancel').addEventListener('click', closeDlg);
-  $('addSize').addEventListener('click', function(){
-    var dv = $('sLabour').value.trim();
-    var r = sizeRow({ w:'', d:'', labour: dv });
-    $('sizeRows').appendChild(r);
-    r.querySelector('input').focus();
-  });
-  $('sReset').addEventListener('click', function(){ fillSettingsForm(cleanSettings(DEFAULTS)); });
-  $('sSave').addEventListener('click', function(){
-    var r = readSettingsForm();
-    if (!r.ok){
-      $('sErr').textContent = 'Check these fields: ' + r.errs.join(', ') + '.';
-      $('sErr').scrollIntoView({ block:'nearest' });
-      return;
-    }
-    var prevT = S.updatedAt || 0;
-    G.repo = $('gRepo').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '');
-    G.token = $('gToken').value.trim();
-    lsSet(KG, G);
-    S = cleanSettings(r.value);
-    O.palMicron = S.palMicron;
-    var canPush = onPages && !!G.token && /^[^\/\s]+\/[^\/\s]+$/.test(G.repo);
-    S.updatedAt = canPush ? Date.now() : prevT;
-    lsSet(KS, S);
-    syncInputs(); saveOrder(); render();
-    closeDlg();
-    if (!onPages) return;
-    if (!canPush){
-      setSync(G.token ? 'Repository name looks wrong, so settings were saved on this device only.' : 'Saved on this device only. Add a GitHub token in Settings to share with all devices.', true);
-      return;
-    }
-    setSync('Saving settings to GitHub…', false);
-    pushShared().then(function(){
-      setSync('Saved to GitHub. Other devices get it within about a minute.', false);
-    }).catch(function(e){
-      S.updatedAt = prevT; lsSet(KS, S);
-      setSync(pushError(e), true);
-    });
-  });
-
   // ---------- shared settings on GitHub ----------
   function setSync(text, bad){
-    var el = $('syncText');
+    var el = setupMode ? $('setupStatus') : $('syncText');
     el.textContent = text || '';
     el.hidden = !text;
     el.classList.toggle('bad', !!bad);
@@ -813,9 +636,9 @@ dialog::backdrop{ background:rgba(8,16,20,.55); }
     return 'Couldn’t reach GitHub. Saved on this device only.';
   }
   function loadShared(){
-    if (!onPages) return;
+    if (!onPages) return Promise.resolve();
     setSync('Loading shared settings…', false);
-    fetch('settings.json?t=' + Date.now(), { cache:'no-store' })
+    return fetch('settings.json?t=' + Date.now(), { cache:'no-store' })
       .then(function(r){ if (r.status === 404) return null; if (!r.ok) throw r; return r.json(); })
       .then(function(remote){
         if (!remote){ setSync('No shared settings on GitHub yet. This device’s settings are used.', false); return; }
@@ -823,8 +646,7 @@ dialog::backdrop{ background:rgba(8,16,20,.55); }
         if (rT >= lT){
           S = cleanSettings(remote);
           lsSet(KS, S);
-          O.palMicron = S.palMicron;
-          syncInputs(); saveOrder(); render();
+          applySettings();
         }
         var t = Math.max(rT, lT);
         setSync('Using shared settings from GitHub' + (t ? ' (updated ' + when(t) + ')' : ''), false);
@@ -832,9 +654,24 @@ dialog::backdrop{ background:rgba(8,16,20,.55); }
       .catch(function(){ setSync('Couldn’t load shared settings from GitHub. This device’s settings are used.', true); });
   }
 
+  function applySettings(){
+    O.palMicron = S.palMicron;
+    syncInputs(); saveOrder(); render();
+  }
+
   syncInputs();
   render();
   loadShared();
+
+  // When settings are saved on the Settings page, update this calculator straight away
+  window.addEventListener('storage', function(e){
+    if (e.key === KS){
+      S = cleanSettings(Object.assign({}, DEFAULTS, lsGet(KS) || {}));
+      applySettings();
+    } else if (e.key === KG){
+      G = Object.assign({ repo:'', token:'' }, lsGet(KG) || {});
+    }
+  });
 })();
 </script>
 </body>
