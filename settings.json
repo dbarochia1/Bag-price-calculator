@@ -9,7 +9,7 @@
   ],
   "palMicron": 25,
   "labourPer1000": 25,
-  "tapeRate": 3,
+  "tapeRate": 4,
   "tapeUnit": "per1000",
   "wastagePct": 0,
   "sizes": [
@@ -34,5 +34,5 @@
       "labour": 25
     }
   ],
-  "updatedAt": 1796055884067
+  "updatedAt": 1796055968231
 }
