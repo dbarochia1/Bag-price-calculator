@@ -128,7 +128,7 @@ textarea{ resize:vertical; min-height:60px; }
 
 /* Breakdown rows */
 .block + .block{ margin-top:10px; }
-.row{ display:flex; justify-content:space-between; align-items:baseline; gap:14px; padding:7px 0; border-bottom:1px solid var(--line); }
+.row{ display:flex; justify-content:space-between; align-items:baseline; gap:14px; padding:6px 0; border-bottom:1px solid var(--line); }
 .row-name{ font-weight:600; }
 .row-how{ display:block; font-size:13.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
 .row-val{ font-family:var(--font-num); font-weight:600; font-size:18px; white-space:nowrap; font-variant-numeric:tabular-nums; text-align:right; }
@@ -196,7 +196,7 @@ a.btn{ text-decoration:none; display:inline-block; }
 <header class="top">
   <div>
     <h1>Bag price calculator</h1>
-    <p>Weight and price for every 1000 bags</p>
+    <p>Price for your order quantity, with rates per 1000 bags</p>
     <p class="sync" id="syncText" role="status" hidden></p>
   </div>
   <a class="btn" id="openSettings" href="settings.html">Settings</a>
@@ -255,7 +255,7 @@ a.btn{ text-decoration:none; display:inline-block; }
     </section>
 
     <section class="summary" aria-live="polite" aria-label="Price">
-      <div class="sum-label">Price per 1000 bags</div>
+      <div class="sum-label" id="sLabel">Price per 1000 bags</div>
       <div class="sum-big" id="sBig">—</div>
       <div class="sum-sub" id="sSub">
         <span><b id="sPiece">—</b> per piece</span>
@@ -284,10 +284,6 @@ a.btn{ text-decoration:none; display:inline-block; }
         <h2 id="priceHeading">Price for 1000 bags</h2>
         <div id="priceRows"></div>
       </div>
-    </section>
-    <section class="card" aria-labelledby="orderTitle">
-      <h2 id="orderTitle">For this order</h2>
-      <div id="orderRows"></div>
     </section>
   </div>
 </main>
@@ -462,7 +458,7 @@ a.btn{ text-decoration:none; display:inline-block; }
   // ---------- diagram: one bag cut from the roll ----------
   function diagram(W, D, flap, tapeOn){
     var R = 2 * D + flap;
-    var s = Math.min(110 / W, 150 / R);
+    var s = Math.min(100 / W, 118 / R);
     var bw = W * s, bh = R * s;
     var x0 = 4, y0 = 8;
     var fH = flap * s, dH = D * s;
@@ -502,15 +498,19 @@ a.btn{ text-decoration:none; display:inline-block; }
       $('diagramCap').textContent = 'Enter the bag width and depth.';
       $('sBig').textContent = '—'; $('sSub').hidden = true;
       $('sNeed').hidden = false; $('sNeed').textContent = 'Enter the bag width and depth.';
-      fill($('weightRows'), []); fill($('priceRows'), []); fill($('orderRows'), []);
+      fill($('weightRows'), []); fill($('priceRows'), []);
       return;
     }
     var c = calc(S, O);
     var Kname = O.material === 'ldpe' ? 'LDPE' : 'PP / BOPP';
 
     // price summary
+    // price box: total for the entered quantity (or per 1000 when no quantity is given)
+    var qn = Math.floor(Number(O.qty));
+    var useQ = qn > 0;
+    $('sLabel').textContent = useQ ? 'Price for ' + qn.toLocaleString('en-IN') + ' bags' : 'Price per 1000 bags';
     if (c.hasRate){
-      $('sBig').textContent = fRs(c.total);
+      $('sBig').textContent = fRs(useQ ? c.total * qn / 1000 : c.total);
       $('sPiece').textContent = fRs3(c.perPiece);
       $('sKg').textContent = fRs(c.perKg);
       $('sSub').hidden = false; $('sNeed').hidden = true;
@@ -524,47 +524,40 @@ a.btn{ text-decoration:none; display:inline-block; }
     $('diagram').innerHTML = diagram(c.W, c.D, S.flap, O.tape);
     $('diagramCap').textContent = 'Roll width ' + fN(c.D) + ' + ' + fN(c.D) + ' + ' + fN(S.flap) + ' = ' + fN(c.roll) + ' in' + (O.pal ? ', plus pal ' + fN(c.W) + ' × ' + fN(c.D) + ' in' : '');
 
+    // everything below is for the entered quantity (1000 bags when it is empty)
+    var qq = Math.floor(Number(O.qty)); if (!(qq > 0)) qq = 1000;
+    var f = qq / 1000, qLabel = qq.toLocaleString('en-IN');
+    var one = qq === 1000, xf = one ? '' : ' × ' + fN(f, 3);
+    $('weightHeading').textContent = 'Weight for ' + qLabel + ' bags';
+    $('priceHeading').textContent = 'Price for ' + qLabel + ' bags';
+
     // weight
     var w = [];
     w.push(row('Roll width', fN(c.D) + ' + ' + fN(c.D) + ' + ' + fN(S.flap) + ' flap', fN(c.roll) + ' in'));
-    w.push(row('Bag film (' + fN(O.micron) + ' micron)', fN(c.W) + ' × ' + fN(c.roll) + ' × ' + fN(O.micron) + ' ÷ ' + fN(c.K) + ' (' + Kname + ')', fKg(c.bagKg)));
-    if (O.pal) w.push(row('Pal (' + fN(c.pm) + ' micron)', fN(c.W) + ' × ' + fN(c.D) + ' × ' + fN(c.pm) + ' ÷ ' + fN(c.K), fKg(c.palKg)));
-    w.push(row('Total weight', O.pal ? 'Bag film + pal' : '', fKg(c.netKg), 'total'));
+    w.push(row('Bag film (' + fN(O.micron) + ' micron)', fN(c.W) + ' × ' + fN(c.roll) + ' × ' + fN(O.micron) + ' ÷ ' + fN(c.K) + ' (' + Kname + ')' + (one ? '' : ' = ' + fKg(c.bagKg) + ' per 1000' + xf), fKg(c.bagKg * f)));
+    if (O.pal) w.push(row('Pal (' + fN(c.pm) + ' micron)', fN(c.W) + ' × ' + fN(c.D) + ' × ' + fN(c.pm) + ' ÷ ' + fN(c.K) + (one ? '' : ' = ' + fKg(c.palKg) + ' per 1000' + xf), fKg(c.palKg * f)));
+    var totHow = O.pal ? 'Bag film + pal' : '';
+    if (S.wastagePct > 0) totHow += (totHow ? '. ' : '') + 'Plastic needed with ' + fN(S.wastagePct, 2) + '% wastage: ' + fKg(c.usedKg * f);
+    w.push(row('Total weight', totHow, fKg(c.netKg * f), 'total'));
+    if (O.tape) w.push(row('Tape needed', qLabel + ' bags × ' + fN(c.W) + ' in = ' + fN(c.tapeIn * f, 0) + ' in', fN(c.tapeM * f, 1) + ' m'));
     fill($('weightRows'), w);
 
-    // price per 1000
+    // price
     var p = [];
-    var plasticHow = (S.wastagePct > 0 ? fKg(c.netKg) + ' + ' + fN(S.wastagePct, 2) + '% wastage = ' + fKg(c.usedKg) : fKg(c.netKg)) + (c.hasRate ? ' × ' + fRs(c.rate) : '');
-    if (c.hasRate) p.push(row('Plastic', plasticHow, fRs(c.plastic)));
+    var plasticHow = (S.wastagePct > 0 ? fKg(c.netKg * f) + ' + ' + fN(S.wastagePct, 2) + '% wastage = ' + fKg(c.usedKg * f) : fKg(c.netKg * f)) + (c.hasRate ? ' × ' + fRs(c.rate) : '');
+    if (c.hasRate) p.push(row('Plastic', plasticHow, fRs(c.plastic * f)));
     else p.push(row('Plastic', plasticHow + ' × today’s rate', 'Enter rate', 'pending'));
-    p.push(row('Labour & profit', c.labourCustom ? 'Default rate (custom size), per 1000 bags' : 'Rate for ' + fN(c.W) + ' × ' + fN(c.D) + ' size, per 1000 bags', fRs(c.labour)));
+    p.push(row('Labour & profit', (c.labourCustom ? 'Default rate (custom size): ' : 'Rate for ' + fN(c.W) + ' × ' + fN(c.D) + ' size: ') + fRs(c.labour) + ' per 1000' + xf, fRs(c.labour * f)));
     if (O.tape){
       var tHow;
-      if (S.tapeUnit === 'per1000') tHow = fN(c.W) + ' in width × ' + fRs(S.tapeRate) + ' per inch';
-      else if (S.tapeUnit === 'meter') tHow = fN(c.tapeIn, 0) + ' in = ' + fN(c.tapeM, 1) + ' m × ' + fRs(S.tapeRate) + ' per m';
-      else tHow = fN(c.tapeIn, 0) + ' in × ' + fRs(S.tapeRate) + ' per inch';
-      p.push(row('Tape', tHow, fRs(c.tape)));
+      if (S.tapeUnit === 'per1000') tHow = fN(c.W) + ' in × ' + fRs(S.tapeRate) + ' per inch' + (one ? '' : ' = ' + fRs(c.tape) + ' per 1000' + xf);
+      else if (S.tapeUnit === 'meter') tHow = fN(c.tapeM * f, 1) + ' m × ' + fRs(S.tapeRate) + ' per m';
+      else tHow = fN(c.tapeIn * f, 0) + ' in × ' + fRs(S.tapeRate) + ' per inch';
+      p.push(row('Tape', tHow, fRs(c.tape * f)));
     }
-    if (c.hasRate) p.push(row('Total for 1000 bags', '', fRs(c.total), 'total'));
-    else p.push(row('Total for 1000 bags', 'Needs today’s plastic rate', 'Enter rate', 'total pending'));
+    if (c.hasRate) p.push(row('Total for ' + qLabel + ' bags', '', fRs(c.total * f), 'total'));
+    else p.push(row('Total for ' + qLabel + ' bags', 'Needs today’s plastic rate', 'Enter rate', 'total pending'));
     fill($('priceRows'), p);
-
-    // order
-    var q = Math.floor(Number(O.qty));
-    var o = [];
-    if (q > 0){
-      var f = q / 1000;
-      $('orderTitle').textContent = 'For ' + q.toLocaleString('en-IN') + ' pieces';
-      o.push(row('Bag weight', '', fKg(c.netKg * f)));
-      if (S.wastagePct > 0) o.push(row('Plastic needed', 'With ' + fN(S.wastagePct, 2) + '% wastage', fKg(c.usedKg * f)));
-      if (O.tape) o.push(row('Tape needed', fN(c.tapeIn * f, 0) + ' in', fN(c.tapeM * f, 1) + ' m'));
-      if (c.hasRate) o.push(row('Order amount', fRs(c.total) + ' per 1000 × ' + fN(f, 3), fRs(c.total * f), 'total'));
-      else o.push(row('Order amount', 'Needs today’s plastic rate', 'Enter rate', 'total pending'));
-    } else {
-      $('orderTitle').textContent = 'For this order';
-      o.push(row('Quantity', 'Enter the number of pieces', '—', 'pending'));
-    }
-    fill($('orderRows'), o);
   }
 
   function saveOrder(){ lsSet(KO, O); }
