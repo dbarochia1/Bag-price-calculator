@@ -260,7 +260,7 @@ a.btn{ text-decoration:none; display:inline-block; }
   <div class="dlg-foot">
     <p class="sync setup-status" id="setupStatus" role="status" hidden></p>
     <button type="button" class="btn reset" id="sReset">Reset to defaults</button>
-    <button type="button" class="btn" id="sCancel">Close</button>
+    <button type="button" class="btn" id="sCancel">Cancel</button>
     <button type="button" class="btn btn-primary" id="sSave">Save settings</button>
   </div>
 </main>
@@ -406,9 +406,10 @@ a.btn{ text-decoration:none; display:inline-block; }
     return { ok: errs.length === 0, errs: errs, value: out };
   }
   function closeDlg(){ if (setupMode) return; if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
-  function closeSetupTab(){
-    window.close();
-    setTimeout(function(){ if (!window.closed) location.href = './'; }, 200);
+  function closeSetupTab(){ location.href = './'; }
+  function backSoon(ms){
+    $('sSave').disabled = true;
+    setTimeout(function(){ location.href = './'; }, ms);
   }
   function prepSettingsForm(){
     fillSettingsForm(S);
@@ -444,16 +445,20 @@ a.btn{ text-decoration:none; display:inline-block; }
     lsSet(KS, S);
     applySettings();
     closeDlg();
-    if (!onPages){ if (setupMode) setSync('Saved. The calculator tab now uses these settings.', false); return; }
+    if (!onPages){ setSync('Settings saved. Going back to the calculator…', false); backSoon(1200); return; }
     if (!canPush){
-      setSync(G.token ? 'Repository name looks wrong, so settings were saved on this device only.' : 'Saved on this device only. Add a GitHub token in Settings to share with all devices.', true);
+      setSync((G.token ? 'Repository name looks wrong, so settings were saved on this device only.' : 'Saved on this device only. Add a GitHub token to share with all devices.') + ' Going back to the calculator…', true);
+      backSoon(3000);
       return;
     }
+    $('sSave').disabled = true;
     setSync('Saving settings to GitHub…', false);
     pushShared().then(function(){
-      setSync('Saved to GitHub. ' + (setupMode ? 'The calculator tab is updated, and other devices' : 'Other devices') + ' get it within about a minute.', false);
+      setSync('Saved to GitHub. Other devices get it within about a minute. Going back to the calculator…', false);
+      backSoon(1500);
     }).catch(function(e){
       S.updatedAt = prevT; lsSet(KS, S);
+      $('sSave').disabled = false;
       setSync(pushError(e), true);
     });
   });
