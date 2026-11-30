@@ -1,0 +1,48 @@
+{
+  "flap": 1,
+  "kPP": 1705,
+  "kLDPE": 1685,
+  "microns": [
+    29,
+    37,
+    51
+  ],
+  "palMicron": 25,
+  "labourPer1000": 25,
+  "tapeRate": 3,
+  "tapeUnit": "per1000",
+  "wastagePct": 1,
+  "sizes": [
+    {
+      "w": 4,
+      "d": 5,
+      "labour": 25,
+      "flap": 1
+    },
+    {
+      "w": 4,
+      "d": 8,
+      "labour": 25,
+      "flap": 1
+    },
+    {
+      "w": 5,
+      "d": 6,
+      "labour": 25,
+      "flap": 1
+    },
+    {
+      "w": 5,
+      "d": 8,
+      "labour": 25,
+      "flap": 1
+    },
+    {
+      "w": 6,
+      "d": 8,
+      "labour": 25,
+      "flap": 1
+    }
+  ],
+  "updatedAt": 1796074408863
+}
