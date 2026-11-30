@@ -203,12 +203,11 @@ a.btn{ text-decoration:none; display:inline-block; }
     <fieldset class="set-group">
       <legend>Bag making</legend>
       <div class="grid2">
-        <div><label for="sFlap">Default flap (inch)</label><input id="sFlap" type="number" inputmode="decimal" step="0.25" min="0"></div>
         <div><label for="sWaste">Wastage (%)</label><input id="sWaste" type="number" inputmode="decimal" step="0.5" min="0"></div>
         <div><label for="sMicrons">Bag micron choices</label><input id="sMicrons" type="text" inputmode="numeric" autocomplete="off"></div>
         <div><label for="sPal">Pal micron (default)</label><input id="sPal" type="number" inputmode="decimal" step="1" min="0"></div>
       </div>
-      <p class="hint">Bag micron choices: separate with commas, like 29, 37, 51. Wastage adds extra plastic cost; keep 0 if not needed. Default flap is used for custom sizes and new size rows.</p>
+      <p class="hint">Bag micron choices: separate with commas, like 29, 37, 51. Wastage adds extra plastic cost; keep 0 if not needed.</p>
     </fieldset>
 
     <fieldset class="set-group">
@@ -254,7 +253,7 @@ a.btn{ text-decoration:none; display:inline-block; }
         <tbody id="sizeRows"></tbody>
       </table>
       <button type="button" class="btn" id="addSize">+ Add size</button>
-      <p class="hint">Each size has its own flap and labour & profit. A custom size uses the default flap (Bag making) and the default labour & profit (Charges).</p>
+      <p class="hint">Each size has its own flap and labour & profit. New sizes start with a 1 inch flap. A custom size uses the default labour & profit from Charges, and its flap is entered on the calculator.</p>
     </fieldset>
   </div>
   <div class="dlg-foot">
@@ -340,7 +339,6 @@ a.btn{ text-decoration:none; display:inline-block; }
   // ---------- settings ----------
   var dlg = null;
   function fillSettingsForm(src){
-    $('sFlap').value = src.flap;
     $('sWaste').value = src.wastagePct;
     $('sMicrons').value = src.microns.join(', ');
     $('sPal').value = src.palMicron;
@@ -382,7 +380,6 @@ a.btn{ text-decoration:none; display:inline-block; }
       return n;
     }
     var out = {};
-    out.flap = num('sFlap', 'Extra flap', true);
     out.wastagePct = num('sWaste', 'Wastage', true);
     out.palMicron = num('sPal', 'Pal micron', false);
     out.kPP = num('sKpp', 'PP / BOPP constant', false);
@@ -426,7 +423,7 @@ a.btn{ text-decoration:none; display:inline-block; }
   $('sCancel').addEventListener('click', function(){ if (setupMode) closeSetupTab(); else closeDlg(); });
   $('addSize').addEventListener('click', function(){
     var dv = $('sLabour').value.trim();
-    var r = sizeRow({ w:'', d:'', flap: $('sFlap').value.trim(), labour: dv });
+    var r = sizeRow({ w:'', d:'', flap: 1, labour: dv });
     $('sizeRows').appendChild(r);
     r.querySelector('input').focus();
   });

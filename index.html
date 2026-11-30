@@ -92,7 +92,10 @@ input[type=number], input[type=text], input[type=password], select, textarea{
   border:1px solid var(--line); border-radius:8px; padding:8px 10px; min-height:40px;
 }
 textarea{ resize:vertical; min-height:60px; }
-.custom{ display:grid; grid-template-columns:1fr auto 1fr; gap:6px; align-items:center; margin-top:6px; }
+.custom{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:3px; }
+.mini-f{ min-width:0; }
+.mini-f span{ display:block; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:2px; }
+.mini-f input{ min-height:36px; padding:6px 8px; }
 .custom span{ color:var(--muted); }
 .palmic{ font-weight:600; color:var(--muted); }
 .ratebox{ grid-column:1 / -1; background:var(--note); border:1px solid var(--note-line); border-radius:10px; padding:8px 10px 10px; }
@@ -212,9 +215,9 @@ a.btn{ text-decoration:none; display:inline-block; }
           <label for="size">Bag size <span class="palmic">(inch, flap <span id="flapShow">1</span> in)</span></label>
           <select id="size"></select>
           <div class="custom" id="customRow" hidden>
-            <input id="cw" type="number" inputmode="decimal" min="0" step="0.25" aria-label="Width in inch" placeholder="Width">
-            <span>×</span>
-            <input id="cd" type="number" inputmode="decimal" min="0" step="0.25" aria-label="Depth in inch" placeholder="Depth">
+            <label class="mini-f"><span>Width</span><input id="cw" type="number" inputmode="decimal" min="0" step="0.25"></label>
+            <label class="mini-f"><span>Depth</span><input id="cd" type="number" inputmode="decimal" min="0" step="0.25"></label>
+            <label class="mini-f"><span>Flap</span><input id="cf" type="number" inputmode="decimal" min="0" step="0.25"></label>
           </div>
         </div>
         <fieldset class="f">
@@ -297,7 +300,7 @@ a.btn{ text-decoration:none; display:inline-block; }
     labourPer1000: 25, tapeRate: 3, tapeUnit: 'per1000', wastagePct: 0,
     sizes: [[4,5],[4,8],[5,6],[5,8]]
   };
-  var ODEF = { size:'4x5', w:4, d:5, material:'pp', micron:29, pal:false, palMicron:'', tape:true, rate:'', qty:1000 };
+  var ODEF = { size:'4x5', w:4, d:5, material:'pp', micron:29, pal:false, palMicron:'', tape:true, rate:'', qty:1000, cflap:1 };
   var KS = 'bagcalc.settings.v1', KO = 'bagcalc.order.v1';
 
   function lsGet(k){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } }
@@ -366,7 +369,8 @@ a.btn{ text-decoration:none; display:inline-block; }
         if (key(p.w, p.d) === o.size) return { v:p.labour, flap:p.flap, custom:false };
       }
     }
-    return { v:S.labourPer1000, flap:S.flap, custom:true };
+    var cf = Number(o.cflap);
+    return { v:S.labourPer1000, flap: (o.cflap !== '' && o.cflap != null && isFinite(cf) && cf >= 0) ? cf : 1, custom:true };
   }
 
   // ---------- calculation ----------
@@ -449,6 +453,7 @@ a.btn{ text-decoration:none; display:inline-block; }
     buildSizeSelect();
     buildMicronSeg();
     $('customRow').hidden = O.size !== 'custom';
+    $('cf').value = O.cflap;
     if (O.size === 'custom'){ $('cw').value = O.w || ''; $('cd').value = O.d || ''; }
     setRadio('material', O.material === 'ldpe' ? 'ldpe' : 'pp');
     setRadio('pal', O.pal ? 'yes' : 'no');
@@ -582,6 +587,7 @@ a.btn{ text-decoration:none; display:inline-block; }
   });
   $('cw').addEventListener('input', function(e){ O.w = Number(e.target.value) || 0; saveOrder(); render(); });
   $('cd').addEventListener('input', function(e){ O.d = Number(e.target.value) || 0; saveOrder(); render(); });
+  $('cf').addEventListener('input', function(e){ O.cflap = e.target.value; saveOrder(); render(); });
   document.addEventListener('change', function(e){
     var t = e.target;
     if (!t || t.type !== 'radio') return;
