@@ -161,7 +161,7 @@ dialog::backdrop{ background:rgba(8,16,20,.55); }
 .set-group legend{ font-family:var(--font-num); font-weight:700; font-size:18px; padding:0; margin-bottom:8px; }
 .set-group label{ display:block; font-weight:600; font-size:14px; margin-bottom:4px; }
 .set-group .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-.set-group .taperow{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 2fr); gap:12px; margin-top:12px; }
+.set-group .taperow{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 2fr); gap:12px; }
 .sizetbl{ width:100%; border-collapse:collapse; margin-bottom:8px; }
 .sizetbl th{ font-size:13px; font-weight:600; color:var(--muted); text-align:left; padding:0 6px 4px 0; vertical-align:bottom; }
 .sizetbl td{ padding:3px 6px 3px 0; }
@@ -221,9 +221,6 @@ a.btn{ text-decoration:none; display:inline-block; }
 
     <fieldset class="set-group">
       <legend>Charges</legend>
-      <div class="grid2">
-        <div><label for="sLabour">Default labour & profit (₹ per 1000)</label><input id="sLabour" type="number" inputmode="decimal" step="0.5" min="0"></div>
-      </div>
       <div class="taperow">
         <div><label for="sTape">Tape rate (₹)</label><input id="sTape" type="number" inputmode="decimal" step="0.1" min="0"></div>
         <div><label for="sTapeUnit">Tape rate is</label>
@@ -253,7 +250,7 @@ a.btn{ text-decoration:none; display:inline-block; }
         <tbody id="sizeRows"></tbody>
       </table>
       <button type="button" class="btn" id="addSize">+ Add size</button>
-      <p class="hint">Each size has its own flap and labour & profit. New sizes start with a 1 inch flap. A custom size uses the default labour & profit from Charges, and its flap is entered on the calculator.</p>
+      <p class="hint">Each size has its own flap and labour & profit. New sizes start with a 1 inch flap and ₹25 labour & profit, which you can change. For a custom size, the flap and labour & profit are entered on the calculator.</p>
     </fieldset>
   </div>
   <div class="dlg-foot">
@@ -329,7 +326,7 @@ a.btn{ text-decoration:none; display:inline-block; }
 
   // ---------- formatting ----------
   function fN(n, dp){ return Number(n).toLocaleString('en-IN', { maximumFractionDigits: dp == null ? 3 : dp }); }
-  function fKg(n){ return n.toLocaleString('en-IN', { minimumFractionDigits:3, maximumFractionDigits:3 }) + ' kg'; }
+  function fKg(n){ return n.toLocaleString('en-IN', { minimumFractionDigits:4, maximumFractionDigits:4 }) + ' kg'; }
   function fRs(n){ return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
   function fRs3(n){ return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits:3, maximumFractionDigits:3 }); }
   function key(w, d){ return w + 'x' + d; }
@@ -344,7 +341,6 @@ a.btn{ text-decoration:none; display:inline-block; }
     $('sPal').value = src.palMicron;
     $('sKpp').value = src.kPP;
     $('sKldpe').value = src.kLDPE;
-    $('sLabour').value = src.labourPer1000;
     $('sTape').value = src.tapeRate;
     $('sTapeUnit').value = src.tapeUnit;
     var tb = $('sizeRows'); tb.textContent = '';
@@ -384,7 +380,6 @@ a.btn{ text-decoration:none; display:inline-block; }
     out.palMicron = num('sPal', 'Pal micron', false);
     out.kPP = num('sKpp', 'PP / BOPP constant', false);
     out.kLDPE = num('sKldpe', 'LDPE constant', false);
-    out.labourPer1000 = num('sLabour', 'Labour & profit', true);
     out.tapeRate = num('sTape', 'Tape rate', true);
     out.tapeUnit = $('sTapeUnit').value;
     var mics = $('sMicrons').value.split(/[,\s]+/).map(Number).filter(function(n){ return isFinite(n) && n > 0; });
@@ -422,8 +417,7 @@ a.btn{ text-decoration:none; display:inline-block; }
   }
   $('sCancel').addEventListener('click', function(){ if (setupMode) closeSetupTab(); else closeDlg(); });
   $('addSize').addEventListener('click', function(){
-    var dv = $('sLabour').value.trim();
-    var r = sizeRow({ w:'', d:'', flap: 1, labour: dv });
+    var r = sizeRow({ w:'', d:'', flap: 1, labour: 25 });
     $('sizeRows').appendChild(r);
     r.querySelector('input').focus();
   });
