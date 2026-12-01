@@ -156,7 +156,8 @@ dialog::backdrop{ background:rgba(8,16,20,.55); }
 .dlg-head p{ margin:4px 0 0; color:var(--muted); font-size:14px; }
 .dlg-body{ padding:10px 18px 4px; overflow:auto; }
 .dlg-foot{ padding:12px 18px 16px; display:flex; gap:10px; flex-wrap:wrap; border-top:1px solid var(--line); }
-.dlg-foot .reset{ margin-right:auto; }
+.dlg-foot{ justify-content:flex-end; }
+.btn:disabled{ background:var(--line); border-color:var(--line); color:var(--muted); cursor:not-allowed; }
 .set-group{ border:0; padding:0; margin:0 0 18px; min-width:0; }
 .set-group legend{ font-family:var(--font-num); font-weight:700; font-size:18px; padding:0; margin-bottom:8px; }
 .set-group label{ display:block; font-weight:600; font-size:14px; margin-bottom:4px; }
@@ -261,7 +262,6 @@ a.btn{ text-decoration:none; display:inline-block; }
   </div>
   <div class="dlg-foot">
     <p class="sync setup-status" id="setupStatus" role="status" hidden></p>
-    <button type="button" class="btn reset" id="sReset">Reset to defaults</button>
     <button type="button" class="btn" id="sCancel">Cancel</button>
     <button type="button" class="btn btn-primary" id="sSave">Save settings</button>
   </div>
@@ -454,10 +454,16 @@ a.btn{ text-decoration:none; display:inline-block; }
   function closeDlg(){ if (setupMode) return; if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
   function closeSetupTab(){ location.href = './'; }
   function backSoon(ms){
-    $('sSave').disabled = true;
+    setSaving(true);
     setTimeout(function(){ location.href = './'; }, ms);
   }
+  function setSaving(on){
+    var b = $('sSave');
+    b.disabled = !!on;
+    b.textContent = on ? 'Saving…' : 'Save settings';
+  }
   function prepSettingsForm(){
+    setSaving(false);
     fillSettingsForm(S);
     $('gRepo').value = G.repo;
     $('gToken').value = G.token;
@@ -471,10 +477,12 @@ a.btn{ text-decoration:none; display:inline-block; }
     $('sizeRows').appendChild(r);
     r.querySelector('input').focus();
   });
-  $('sReset').addEventListener('click', function(){ fillSettingsForm(cleanSettings(DEFAULTS)); });
   $('sSave').addEventListener('click', function(){
+    if ($('sSave').disabled) return;
+    setSaving(true);
     var r = readSettingsForm();
     if (!r.ok){
+      setSaving(false);
       $('sErr').textContent = 'Check these fields: ' + r.errs.join(', ') + '.';
       $('sErr').scrollIntoView({ block:'nearest' });
       return;
@@ -496,14 +504,14 @@ a.btn{ text-decoration:none; display:inline-block; }
       backSoon(3000);
       return;
     }
-    $('sSave').disabled = true;
+    setSaving(true);
     setSync('Saving settings to GitHub…', false);
     pushShared().then(function(){
       setSync('Saved to GitHub. Other devices get it within about a minute. Going back to the calculator…', false);
       backSoon(1500);
     }).catch(function(e){
       S.updatedAt = prevT; lsSet(KS, S);
-      $('sSave').disabled = false;
+      setSaving(false);
       setSync(pushError(e), true);
     });
   });
