@@ -167,6 +167,12 @@ dialog::backdrop{ background:rgba(8,16,20,.55); }
 .sizetbl td{ padding:3px 6px 3px 0; }
 .sizetbl th:last-child, .sizetbl td:last-child{ padding-right:0; width:1%; }
 .sizetbl input{ min-height:38px; padding:6px 8px; }
+.sizetbl td.dragcell, .sizetbl th:first-child{ width:1%; padding-right:6px; }
+.handle{ touch-action:none; cursor:grab; display:flex; align-items:center; justify-content:center; border:1px solid var(--line); background:var(--soft); color:var(--muted); border-radius:8px; min-height:38px; min-width:30px; padding:0 8px; }
+.handle:active{ cursor:grabbing; }
+.handle:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.sizetbl tr.dragging td{ background:var(--note); }
+.sizetbl tr.dragging .handle{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
 .rm{ border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:8px; min-height:38px; min-width:38px; padding:0 10px; cursor:pointer; font-weight:700; }
 .rm:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .err{ color:var(--error); font-weight:600; margin:0 0 10px; }
@@ -246,11 +252,11 @@ a.btn{ text-decoration:none; display:inline-block; }
     <fieldset class="set-group">
       <legend>Bag sizes, flap and labour & profit</legend>
       <table class="sizetbl">
-        <thead><tr><th scope="col">Width (in)</th><th scope="col">Depth (in)</th><th scope="col">Flap (in)</th><th scope="col">Labour & profit (₹ per 1000)</th><th scope="col"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Remove</span></th></tr></thead>
+        <thead><tr><th scope="col"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Move</span></th><th scope="col">Width (in)</th><th scope="col">Depth (in)</th><th scope="col">Flap (in)</th><th scope="col">Labour & profit (₹ per 1000)</th><th scope="col"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Remove</span></th></tr></thead>
         <tbody id="sizeRows"></tbody>
       </table>
       <button type="button" class="btn" id="addSize">+ Add size</button>
-      <p class="hint">Each size has its own flap and labour & profit. New sizes start with a 1 inch flap and ₹25 labour & profit, which you can change. For a custom size, the flap and labour & profit are entered on the calculator.</p>
+      <p class="hint">Drag a row by its dotted handle to change the order; the Bag size dropdown on the calculator uses the same order. Each size has its own flap and labour & profit. New sizes start with a 1 inch flap and ₹25 labour & profit, which you can change. For a custom size, the flap and labour & profit are entered on the calculator.</p>
     </fieldset>
   </div>
   <div class="dlg-foot">
@@ -347,6 +353,49 @@ a.btn{ text-decoration:none; display:inline-block; }
     src.sizes.forEach(function(p){ tb.appendChild(sizeRow(p)); });
     $('sErr').textContent = '';
   }
+  function moveRow(tr, dir){
+    var tb = tr.parentNode;
+    if (dir < 0 && tr.previousElementSibling) tb.insertBefore(tr, tr.previousElementSibling);
+    else if (dir > 0 && tr.nextElementSibling) tb.insertBefore(tr.nextElementSibling, tr);
+  }
+  function orderChanged(){ if (setupMode) setSync('Order changed. Click Save settings to keep it.', false); }
+  function dragCell(tr){
+    var td = document.createElement('td'); td.className = 'dragcell';
+    var h = document.createElement('button');
+    h.type = 'button'; h.className = 'handle';
+    h.setAttribute('aria-label', 'Move this size: drag up or down, or use the arrow keys');
+    h.title = 'Drag to move';
+    h.innerHTML = '<svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></g></svg>';
+    h.addEventListener('keydown', function(e){
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown'){
+        e.preventDefault(); moveRow(tr, e.key === 'ArrowUp' ? -1 : 1); h.focus(); orderChanged();
+      }
+    });
+    h.addEventListener('pointerdown', function(e){
+      if (e.button !== undefined && e.button !== 0) return;
+      e.preventDefault();
+      var pid = e.pointerId;
+      tr.classList.add('dragging');
+      var moved = false;
+      function onMove(ev){
+        if (ev.pointerId !== pid) return;
+        ev.preventDefault();
+        var y = ev.clientY, prev = tr.previousElementSibling, next = tr.nextElementSibling, r;
+        while (prev && (r = prev.getBoundingClientRect(), y < r.top + r.height / 2)){ tr.parentNode.insertBefore(tr, prev); prev = tr.previousElementSibling; moved = true; }
+        while (next && (r = next.getBoundingClientRect(), y > r.top + r.height / 2)){ tr.parentNode.insertBefore(next, tr); next = tr.nextElementSibling; moved = true; }
+        if (y < 50) window.scrollBy(0, -12); else if (y > window.innerHeight - 120) window.scrollBy(0, 12);
+      }
+      function onUp(ev){
+        if (ev.pointerId !== pid) return;
+        tr.classList.remove('dragging');
+        window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp);
+        if (moved) orderChanged();
+      }
+      window.addEventListener('pointermove', onMove, { passive:false }); window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
+    });
+    td.appendChild(h);
+    return td;
+  }
   function sizeRow(p){
     var tr = document.createElement('tr');
     function inp(val, label, step){
@@ -357,6 +406,7 @@ a.btn{ text-decoration:none; display:inline-block; }
       i.setAttribute('aria-label', label);
       td.appendChild(i); return td;
     }
+    tr.appendChild(dragCell(tr));
     tr.appendChild(inp(p.w, 'Width in inch', '0.25'));
     tr.appendChild(inp(p.d, 'Depth in inch', '0.25'));
     tr.appendChild(inp(p.flap, 'Flap in inch', '0.25'));
