@@ -212,7 +212,7 @@ a.btn{ text-decoration:none; display:inline-block; }
       <h2 id="orderHeading" style="margin-bottom:6px">Order details</h2>
       <div class="inputs">
         <div class="f">
-          <label for="size">Bag size <span class="palmic">(inch, flap <span id="flapShow">1</span> in)</span></label>
+          <label for="size">Bag size <span class="palmic">(W × D + flap, inch)</span></label>
           <select id="size"></select>
         </div>
         <fieldset class="f">
@@ -426,7 +426,7 @@ a.btn{ text-decoration:none; display:inline-block; }
     S.sizes.forEach(function(p){
       var op = document.createElement('option');
       op.value = key(p.w, p.d);
-      op.textContent = fN(p.w) + ' × ' + fN(p.d);
+      op.textContent = fN(p.w) + ' × ' + fN(p.d) + ' + ' + fN(p.flap);
       sel.appendChild(op);
     });
     var c = document.createElement('option'); c.value = 'custom'; c.textContent = 'Custom size'; sel.appendChild(c);
@@ -539,7 +539,6 @@ a.btn{ text-decoration:none; display:inline-block; }
     var qq = Math.floor(Number(O.qty)); if (!(qq > 0)) qq = 1000;
     var f = qq / 1000, qLabel = qq.toLocaleString('en-IN');
     var one = qq === 1000, xf = one ? '' : ' × ' + fN(f, 3);
-    $('flapShow').textContent = fN(c.flap);
     $('weightHeading').textContent = 'Weight for ' + qLabel + ' bags';
     $('priceHeading').textContent = 'Price for ' + qLabel + ' bags';
 
