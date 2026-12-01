@@ -356,7 +356,7 @@ a.btn{ text-decoration:none; display:inline-block; }
 
   // ---------- formatting ----------
   function fN(n, dp){ return Number(n).toLocaleString('en-IN', { maximumFractionDigits: dp == null ? 3 : dp }); }
-  function fKg(n){ return n.toLocaleString('en-IN', { minimumFractionDigits:3, maximumFractionDigits:3 }) + ' kg'; }
+  function fKg(n){ return n.toLocaleString('en-IN', { minimumFractionDigits:4, maximumFractionDigits:4 }) + ' kg'; }
   function fRs(n){ return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
   function fRs3(n){ return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits:3, maximumFractionDigits:3 }); }
   function key(w, d){ return w + 'x' + d; }
@@ -517,7 +517,7 @@ a.btn{ text-decoration:none; display:inline-block; }
     // price box: total for the entered quantity (or per 1000 when no quantity is given)
     var qn = Math.floor(Number(O.qty));
     var useQ = qn > 0;
-    $('sLabel').textContent = useQ ? 'Price for ' + qn.toLocaleString('en-IN') + ' bags' : 'Price per 1000 bags';
+    $('sLabel').textContent = 'Price for ' + (useQ ? qn : 1000).toLocaleString('en-IN') + ' bags';
     if (c.hasRate){
       $('sBig').textContent = fRs(useQ ? c.total * qn / 1000 : c.total);
       $('sPiece').textContent = fRs3(c.perPiece);
