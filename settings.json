@@ -28,19 +28,19 @@
     {
       "w": 5,
       "d": 6,
-      "labour": 25,
+      "labour": 29,
       "flap": 1
     },
     {
       "w": 6,
       "d": 7,
-      "labour": 25,
+      "labour": 35,
       "flap": 1
     },
     {
       "w": 7,
       "d": 8,
-      "labour": 25,
+      "labour": 55,
       "flap": 1
     },
     {
@@ -52,27 +52,27 @@
     {
       "w": 4.5,
       "d": 5.5,
-      "labour": 25,
+      "labour": 28,
       "flap": 1
     },
     {
       "w": 4.25,
       "d": 5,
-      "labour": 25,
+      "labour": 28,
       "flap": 1
     },
     {
       "w": 5.25,
       "d": 6,
-      "labour": 25,
+      "labour": 50,
       "flap": 1
     },
     {
       "w": 5.5,
       "d": 6.5,
-      "labour": 25,
+      "labour": 55,
       "flap": 1
     }
   ],
-  "updatedAt": 1796115226940
+  "updatedAt": 1796115414409
 }
