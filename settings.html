@@ -162,6 +162,7 @@ dialog::backdrop{ background:rgba(8,16,20,.55); }
 .set-group legend{ font-family:var(--font-num); font-weight:700; font-size:18px; padding:0; margin-bottom:8px; }
 .set-group label{ display:block; font-weight:600; font-size:14px; margin-bottom:4px; }
 .set-group .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.set-group .grid3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
 .set-group .taperow{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 2fr); gap:12px; }
 .sizetbl{ width:100%; border-collapse:collapse; margin-bottom:8px; }
 .sizetbl th{ font-size:13px; font-weight:600; color:var(--muted); text-align:left; padding:0 6px 4px 0; vertical-align:bottom; }
@@ -241,6 +242,16 @@ a.btn{ text-decoration:none; display:inline-block; }
     </fieldset>
 
     <fieldset class="set-group">
+      <legend>Printing (₹ per kg)</legend>
+      <div class="grid3">
+        <div><label for="sP2">2 color</label><input id="sP2" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="sP4">4 color</label><input id="sP4" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="sP6">6 color</label><input id="sP6" type="number" inputmode="decimal" step="any" min="0"></div>
+      </div>
+      <p class="hint">Charged on the bag film weight when Printing on the calculator is set to 2, 4 or 6 color.</p>
+    </fieldset>
+
+    <fieldset class="set-group">
       <legend>Share settings through GitHub</legend>
       <p class="ghnote" id="ghNote"></p>
       <div class="grid2">
@@ -273,7 +284,7 @@ a.btn{ text-decoration:none; display:inline-block; }
 
   var DEFAULTS = {
     flap: 1, kPP: 1705, kLDPE: 1685, microns: [29, 37, 51], palMicron: 25,
-    labourPer1000: 25, tapeRate: 3, tapeUnit: 'per1000', wastagePct: 0,
+    labourPer1000: 25, print2: 40, print4: 60, print6: 80, tapeRate: 3, tapeUnit: 'per1000', wastagePct: 0,
     sizes: [[4,5],[4,8],[5,6],[5,8]]
   };
   var ODEF = { size:'4x5', w:4, d:5, material:'pp', micron:29, pal:false, palMicron:'', tape:true, rate:'', qty:1000 };
@@ -294,6 +305,9 @@ a.btn{ text-decoration:none; display:inline-block; }
     if (!o.microns.length) o.microns = d.microns.slice();
     o.palMicron = posNum(x.palMicron, d.palMicron);
     o.labourPer1000 = nonNeg(x.labourPer1000, d.labourPer1000);
+    o.print2 = nonNeg(x.print2, d.print2);
+    o.print4 = nonNeg(x.print4, d.print4);
+    o.print6 = nonNeg(x.print6, d.print6);
     o.tapeRate = nonNeg(x.tapeRate, d.tapeRate);
     o.tapeUnit = ['per1000','meter','inch'].indexOf(x.tapeUnit) >= 0 ? x.tapeUnit : d.tapeUnit;
     o.wastagePct = nonNeg(x.wastagePct, d.wastagePct);
@@ -350,6 +364,9 @@ a.btn{ text-decoration:none; display:inline-block; }
     $('sKpp').value = src.kPP;
     $('sKldpe').value = src.kLDPE;
     $('sTape').value = src.tapeRate;
+    $('sP2').value = src.print2;
+    $('sP4').value = src.print4;
+    $('sP6').value = src.print6;
     $('sTapeUnit').value = src.tapeUnit;
     var tb = $('sizeRows'); tb.textContent = '';
     src.sizes.forEach(function(p){ tb.appendChild(sizeRow(p)); });
@@ -433,6 +450,9 @@ a.btn{ text-decoration:none; display:inline-block; }
     out.kPP = num('sKpp', 'PP / BOPP constant', false);
     out.kLDPE = num('sKldpe', 'LDPE constant', false);
     out.tapeRate = num('sTape', 'Tape rate', true);
+    out.print2 = num('sP2', 'Printing 2 color', true);
+    out.print4 = num('sP4', 'Printing 4 color', true);
+    out.print6 = num('sP6', 'Printing 6 color', true);
     out.tapeUnit = $('sTapeUnit').value;
     var mics = $('sMicrons').value.split(/[,\s]+/).map(Number).filter(function(n){ return isFinite(n) && n > 0; });
     mics = mics.filter(function(n, i){ return mics.indexOf(n) === i; }).sort(function(a, b){ return a - b; });

@@ -102,6 +102,7 @@ textarea{ resize:vertical; min-height:60px; }
 .ratebox label{ display:block; font-weight:700; font-size:14px; margin-bottom:3px; }
 .rates{ display:grid; grid-template-columns:1fr; gap:6px 10px; }
 .rates.two{ grid-template-columns:1fr 1fr; }
+.f.wide{ grid-column:1 / -1; }
 .rates-title{ font-weight:700; font-size:14px; margin-bottom:2px; }
 .ratebox .rates label{ font-size:13px; font-weight:600; color:var(--muted); margin-bottom:1px; }
 .rates > div{ display:flex; flex-direction:column; justify-content:flex-end; min-width:0; }
@@ -182,6 +183,9 @@ dialog::backdrop{ background:rgba(8,16,20,.55); }
 .rm:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .err{ color:var(--error); font-weight:600; margin:0 0 10px; }
 .sync{ margin:3px 0 0; font-size:13px; font-weight:600; color:var(--accent); }
+.top-right{ display:flex; align-items:center; gap:12px; min-width:0; }
+.top-right .sync{ margin:0; text-align:right; white-space:nowrap; }
+@media (max-width:639px){ .top-right .sync{ white-space:normal; max-width:170px; font-size:12px; } }
 .sync.bad{ color:var(--error); }
 .ghnote{ margin:0 0 10px; font-size:14px; }
 
@@ -208,9 +212,11 @@ a.btn{ text-decoration:none; display:inline-block; }
   <div>
     <h1>Bag price calculator</h1>
     <p>Price and weight for your order quantity</p>
-    <p class="sync" id="syncText" role="status" hidden></p>
   </div>
-  <a class="btn" id="openSettings" href="settings.html">Settings</a>
+  <div class="top-right">
+    <p class="sync" id="syncText" role="status" hidden></p>
+    <a class="btn" id="openSettings" href="settings.html">Settings</a>
+  </div>
 </header>
 
 <main class="layout">
@@ -258,6 +264,15 @@ a.btn{ text-decoration:none; display:inline-block; }
           <label for="qty">Quantity (pieces)</label>
           <input id="qty" type="number" inputmode="numeric" min="1" step="1" placeholder="1000">
         </div>
+        <fieldset class="f wide">
+          <legend>Printing</legend>
+          <div class="seg">
+            <label><input type="radio" name="print" value="0"><span>No</span></label>
+            <label><input type="radio" name="print" value="2"><span>2 color</span></label>
+            <label><input type="radio" name="print" value="4"><span>4 color</span></label>
+            <label><input type="radio" name="print" value="6"><span>6 color</span></label>
+          </div>
+        </fieldset>
         <div class="ratebox">
           <div class="rates-title" id="ratesTitle">Today’s rates (₹ per kg)</div>
           <div class="rates" id="ratesRow" role="group" aria-labelledby="ratesTitle">
@@ -312,10 +327,10 @@ a.btn{ text-decoration:none; display:inline-block; }
 
   var DEFAULTS = {
     flap: 1, kPP: 1705, kLDPE: 1685, microns: [29, 37, 51], palMicron: 25,
-    labourPer1000: 25, tapeRate: 3, tapeUnit: 'per1000', wastagePct: 0,
+    labourPer1000: 25, print2: 40, print4: 60, print6: 80, tapeRate: 3, tapeUnit: 'per1000', wastagePct: 0,
     sizes: [[4,5],[4,8],[5,6],[5,8]]
   };
-  var ODEF = { size:'4x5', w:4, d:5, material:'pp', micron:29, pal:false, palMicron:'', tape:true, rate:'', qty:1000, cflap:1, clab:25, palRate:'' };
+  var ODEF = { size:'4x5', w:4, d:5, material:'pp', micron:29, pal:false, palMicron:'', tape:true, rate:'', qty:1000, cflap:1, clab:25, palRate:'', print:0 };
   var KS = 'bagcalc.settings.v1', KO = 'bagcalc.order.v1';
 
   function lsGet(k){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } }
@@ -333,6 +348,9 @@ a.btn{ text-decoration:none; display:inline-block; }
     if (!o.microns.length) o.microns = d.microns.slice();
     o.palMicron = posNum(x.palMicron, d.palMicron);
     o.labourPer1000 = nonNeg(x.labourPer1000, d.labourPer1000);
+    o.print2 = nonNeg(x.print2, d.print2);
+    o.print4 = nonNeg(x.print4, d.print4);
+    o.print6 = nonNeg(x.print6, d.print6);
     o.tapeRate = nonNeg(x.tapeRate, d.tapeRate);
     o.tapeUnit = ['per1000','meter','inch'].indexOf(x.tapeUnit) >= 0 ? x.tapeUnit : d.tapeUnit;
     o.wastagePct = nonNeg(x.wastagePct, d.wastagePct);
@@ -420,12 +438,15 @@ a.btn{ text-decoration:none; display:inline-block; }
       else if (S.tapeUnit === 'meter') tape = tapeM * S.tapeRate;
       else tape = W * S.tapeRate;
     }
-    var total = plastic + labour + tape;
+    var colors = Number(o.print);
+    var printRate = colors === 2 ? S.print2 : colors === 4 ? S.print4 : colors === 6 ? S.print6 : 0;
+    var printing = bagKg * printRate;   // printing on the bag film, per 1000 bags
+    var total = plastic + printing + labour + tape;
     return {
       W:W, D:D, K:K, pm:pm, flap:flap, roll:roll, bagKg:bagKg, palKg:palKg, netKg:netKg, usedKg:usedKg,
       rate:rate, hasRate:hasRate, palRate:palRate, hasPalRate:hasPalRate, ready: hasRate && hasPalRate,
       bagUsed:bagUsed, palUsed:palUsed, bagCost:bagCost, palCost:palCost, plastic:plastic, labour:labour, labourCustom:lab.custom, labRate: lab.v,
-      tapeIn:tapeIn, tapeM:tapeM, tape:tape, total:total,
+      tapeIn:tapeIn, tapeM:tapeM, tape:tape, colors: printRate > 0 || [2, 4, 6].indexOf(colors) >= 0 ? colors : 0, printRate:printRate, printing:printing, total:total,
       perPiece: total / 1000, perKg: netKg > 0 ? total / netKg : 0
     };
   }
@@ -484,6 +505,7 @@ a.btn{ text-decoration:none; display:inline-block; }
     setRadio('material', O.material === 'ldpe' ? 'ldpe' : 'pp');
     setRadio('pal', O.pal ? 'yes' : 'no');
     setRadio('tape', O.tape ? 'yes' : 'no');
+    setRadio('print', String([2, 4, 6].indexOf(Number(O.print)) >= 0 ? Number(O.print) : 0));
     $('palMicRow').hidden = !O.pal;
     $('palMic').textContent = fN(S.palMicron);
     $('rate').value = O.rate;
@@ -556,8 +578,8 @@ a.btn{ text-decoration:none; display:inline-block; }
     $('sLabel').textContent = 'Price for ' + (useQ ? qn : 1000).toLocaleString('en-IN') + ' bags';
     // each price line is rounded to the paisa; the total is the sum of those lines
     var fq = (useQ ? qn : 1000) / 1000;
-    var amt = { bag: r2(c.bagCost * fq), pal: r2(c.palCost * fq), lab: r2(c.labour * fq), tape: r2(c.tape * fq) };
-    amt.total = r2(amt.bag + amt.pal + amt.lab + amt.tape);
+    var amt = { bag: r2(c.bagCost * fq), pal: r2(c.palCost * fq), lab: r2(c.labour * fq), tape: r2(c.tape * fq), print: r2(c.printing * fq) };
+    amt.total = r2(amt.bag + amt.pal + amt.print + amt.lab + amt.tape);
     if (c.ready){
       $('sBig').textContent = fRs(amt.total);
       $('sPiece').textContent = fRs3(amt.total / (useQ ? qn : 1000));
@@ -602,6 +624,7 @@ a.btn{ text-decoration:none; display:inline-block; }
       if (c.hasPalRate) p.push(row('Pal plastic', palHow, fRs(amt.pal)));
       else p.push(row('Pal plastic', palHow, 'Enter rate', 'pending'));
     }
+    if (c.colors) p.push(row('Printing (' + c.colors + ' color)', 'Bag film ' + fKg(c.bagKg * f) + ' × ' + fRs(c.printRate) + ' per kg', fRs(amt.print)));
     var labWho = c.labourCustom ? 'Custom size rate: ' : 'Rate for ' + fN(c.W) + ' × ' + fN(c.D) + ' size: ';
     p.push(row('Labour & profit', labWho + fRs(c.labRate) + ' per 1000' + xf, fRs(amt.lab)));
     if (O.tape){
@@ -650,6 +673,7 @@ a.btn{ text-decoration:none; display:inline-block; }
       showPalRate();
     }
     else if (t.name === 'tape') O.tape = t.value === 'yes';
+    else if (t.name === 'print') O.print = Number(t.value);
     else return;
     saveOrder(); render();
   });
