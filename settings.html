@@ -253,11 +253,11 @@ a.btn{ text-decoration:none; display:inline-block; }
     <fieldset class="set-group">
       <legend>Bag sizes, flap and labour & profit</legend>
       <table class="sizetbl">
-        <thead><tr><th scope="col"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Move</span></th><th scope="col">Width (in)</th><th scope="col">Depth (in)</th><th scope="col">Flap (in)</th><th scope="col">Labour & profit (₹ per 1000)</th><th scope="col">Labour & profit (₹ per kg)</th><th scope="col"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Remove</span></th></tr></thead>
+        <thead><tr><th scope="col"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Move</span></th><th scope="col">Width (in)</th><th scope="col">Depth (in)</th><th scope="col">Flap (in)</th><th scope="col">Labour & profit (₹ per 1000)</th><th scope="col"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Remove</span></th></tr></thead>
         <tbody id="sizeRows"></tbody>
       </table>
       <button type="button" class="btn" id="addSize">+ Add size</button>
-      <p class="hint">Drag a row by its dotted handle to change the order; the Bag size dropdown on the calculator uses the same order. Each size has its own flap and labour & profit. Each size has labour & profit per 1000 bags and per kg; the calculator uses the one chosen on its screen. New sizes start with a 1 inch flap, ₹25 per 1000 and ₹35 per kg, which you can change. For a custom size, the flap and labour & profit are entered on the calculator.</p>
+      <p class="hint">Drag a row by its dotted handle to change the order; the Bag size dropdown on the calculator uses the same order. Each size has its own flap and labour & profit. New sizes start with a 1 inch flap and ₹25 labour & profit, which you can change. For a custom size, the flap and labour & profit are entered on the calculator.</p>
     </fieldset>
   </div>
   <div class="dlg-foot">
@@ -273,7 +273,7 @@ a.btn{ text-decoration:none; display:inline-block; }
 
   var DEFAULTS = {
     flap: 1, kPP: 1705, kLDPE: 1685, microns: [29, 37, 51], palMicron: 25,
-    labourPer1000: 25, labourPerKg: 35, tapeRate: 3, tapeUnit: 'per1000', wastagePct: 0,
+    labourPer1000: 25, tapeRate: 3, tapeUnit: 'per1000', wastagePct: 0,
     sizes: [[4,5],[4,8],[5,6],[5,8]]
   };
   var ODEF = { size:'4x5', w:4, d:5, material:'pp', micron:29, pal:false, palMicron:'', tape:true, rate:'', qty:1000 };
@@ -294,19 +294,17 @@ a.btn{ text-decoration:none; display:inline-block; }
     if (!o.microns.length) o.microns = d.microns.slice();
     o.palMicron = posNum(x.palMicron, d.palMicron);
     o.labourPer1000 = nonNeg(x.labourPer1000, d.labourPer1000);
-    o.labourPerKg = nonNeg(x.labourPerKg, d.labourPerKg);
     o.tapeRate = nonNeg(x.tapeRate, d.tapeRate);
     o.tapeUnit = ['per1000','meter','inch'].indexOf(x.tapeUnit) >= 0 ? x.tapeUnit : d.tapeUnit;
     o.wastagePct = nonNeg(x.wastagePct, d.wastagePct);
     o.sizes = Array.isArray(x.sizes) ? x.sizes.map(function(p){
-      if (Array.isArray(p)) return { w:Number(p[0]), d:Number(p[1]), labour: p.length > 2 ? Number(p[2]) : NaN, flap: p.length > 3 ? Number(p[3]) : NaN, labourKg: p.length > 4 ? Number(p[4]) : NaN };
-      if (p && typeof p === 'object') return { w:Number(p.w), d:Number(p.d), labour:Number(p.labour), flap:Number(p.flap), labourKg:Number(p.labourKg) };
+      if (Array.isArray(p)) return { w:Number(p[0]), d:Number(p[1]), labour: p.length > 2 ? Number(p[2]) : NaN, flap: p.length > 3 ? Number(p[3]) : NaN };
+      if (p && typeof p === 'object') return { w:Number(p.w), d:Number(p.d), labour:Number(p.labour), flap:Number(p.flap) };
       return null;
     }).filter(function(p){ return p && p.w > 0 && p.d > 0; }) : [];
-    if (!o.sizes.length) o.sizes = d.sizes.map(function(p){ return { w:p[0], d:p[1], labour:NaN, flap:NaN, labourKg:NaN }; });
+    if (!o.sizes.length) o.sizes = d.sizes.map(function(p){ return { w:p[0], d:p[1], labour:NaN, flap:NaN }; });
     o.sizes.forEach(function(p){
       if (!(isFinite(p.labour) && p.labour >= 0)) p.labour = o.labourPer1000;
-      if (!(isFinite(p.labourKg) && p.labourKg >= 0)) p.labourKg = o.labourPerKg;
       if (!(isFinite(p.flap) && p.flap >= 0)) p.flap = o.flap;
     });
     o.updatedAt = Number(x.updatedAt) > 0 ? Number(x.updatedAt) : 0;
@@ -415,7 +413,6 @@ a.btn{ text-decoration:none; display:inline-block; }
     tr.appendChild(inp(p.d, 'Depth in inch', 'any'));
     tr.appendChild(inp(p.flap, 'Flap in inch', 'any'));
     tr.appendChild(inp(p.labour, 'Labour and profit, rupees per 1000 bags', 'any'));
-    tr.appendChild(inp(p.labourKg, 'Labour and profit, rupees per kg', 'any'));
     var td = document.createElement('td');
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'rm'; b.textContent = '✕'; b.setAttribute('aria-label', 'Remove this size');
@@ -445,13 +442,13 @@ a.btn{ text-decoration:none; display:inline-block; }
     var trs = $('sizeRows').querySelectorAll('tr');
     for (var i = 0; i < trs.length; i++){
       var ins = trs[i].querySelectorAll('input');
-      var rw = ins[0].value.trim(), rd = ins[1].value.trim(), rf = ins[2].value.trim(), rl = ins[3].value.trim(), rk = ins[4].value.trim();
-      if (rw === '' && rd === '' && rf === '' && rl === '' && rk === '') continue;
-      var a = Number(rw), b = Number(rd), fl = Number(rf), l = Number(rl), lk = Number(rk);
-      if (!(a > 0) || !(b > 0) || rf === '' || !isFinite(fl) || fl < 0 || rl === '' || !isFinite(l) || l < 0 || rk === '' || !isFinite(lk) || lk < 0){ badRow = true; continue; }
-      if (!sizes.some(function(p){ return p.w === a && p.d === b; })) sizes.push({ w:a, d:b, flap:fl, labour:l, labourKg:lk });
+      var rw = ins[0].value.trim(), rd = ins[1].value.trim(), rf = ins[2].value.trim(), rl = ins[3].value.trim();
+      if (rw === '' && rd === '' && rf === '' && rl === '') continue;
+      var a = Number(rw), b = Number(rd), fl = Number(rf), l = Number(rl);
+      if (!(a > 0) || !(b > 0) || rf === '' || !isFinite(fl) || fl < 0 || rl === '' || !isFinite(l) || l < 0){ badRow = true; continue; }
+      if (!sizes.some(function(p){ return p.w === a && p.d === b; })) sizes.push({ w:a, d:b, flap:fl, labour:l });
     }
-    if (badRow) errs.push('Bag sizes (fill width, depth, flap and both labour & profit rates in every row)');
+    if (badRow) errs.push('Bag sizes (fill width, depth, flap and labour & profit in every row)');
     else if (!sizes.length) errs.push('Bag sizes (add at least one)');
     out.sizes = sizes;
     return { ok: errs.length === 0, errs: errs, value: out };
@@ -478,7 +475,7 @@ a.btn{ text-decoration:none; display:inline-block; }
   }
   $('sCancel').addEventListener('click', function(){ if (setupMode) closeSetupTab(); else closeDlg(); });
   $('addSize').addEventListener('click', function(){
-    var r = sizeRow({ w:'', d:'', flap: 1, labour: 25, labourKg: 35 });
+    var r = sizeRow({ w:'', d:'', flap: 1, labour: 25 });
     $('sizeRows').appendChild(r);
     r.querySelector('input').focus();
   });
