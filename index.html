@@ -74,50 +74,51 @@ button{ font:inherit; }
 @media (min-width:1100px){
   .layout{ grid-template-columns:425px minmax(0, 1fr) minmax(0, 1.2fr); align-items:stretch; }
   .c1{ grid-row:auto; display:flex; flex-direction:column; }
-  .c1 > .summary{ flex:1 1 auto; }
+  .c1 > .card{ flex:1 1 auto; }
   .c2{ display:flex; flex-direction:column; }
   .c2 > .card{ flex:1 1 auto; }
   .c3{ display:flex; flex-direction:column; }
   .c3 > .card:last-child{ flex:1 1 auto; }
 }
-.card{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+.card{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:10px 14px; }
 .card h2{ font-family:var(--font-num); font-size:19px; font-weight:700; margin:0 0 2px; }
 
 /* Inputs */
-.inputs{ display:grid; grid-template-columns:1fr 1fr; gap:8px 10px; }
+.inputs{ display:grid; grid-template-columns:1fr 1fr; gap:5px 10px; }
 .f{ min-width:0; margin:0; padding:0; border:0; }
-.f > label, .f > legend{ display:block; font-weight:600; font-size:14px; margin:0 0 4px; padding:0; }
+.f > label, .f > legend{ display:block; font-weight:600; font-size:14px; line-height:1.3; margin:0 0 2px; padding:0; }
 input[type=number], input[type=text], input[type=password], select, textarea{
   width:100%; font:inherit; font-size:16px; color:var(--ink); background:var(--surface);
-  border:1px solid var(--line); border-radius:8px; padding:8px 10px; min-height:40px;
+  border:1px solid var(--line); border-radius:8px; padding:6px 10px; min-height:36px;
 }
 textarea{ resize:vertical; min-height:60px; }
 .custom{ grid-column:1 / -1; display:grid; grid-template-columns:1fr 1fr 1fr 1.5fr; gap:6px; }
 .mini-f{ min-width:0; }
-.mini-f span{ display:block; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.mini-f input{ min-height:34px; padding:5px 8px; }
+.mini-f span{ display:block; font-size:12px; line-height:1.25; font-weight:600; color:var(--muted); margin-bottom:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mini-f input{ min-height:32px; padding:4px 8px; }
 .custom span{ color:var(--muted); }
 .palmic{ font-weight:600; color:var(--muted); }
-.ratebox{ grid-column:1 / -1; background:var(--note); border:1px solid var(--note-line); border-radius:10px; padding:6px 10px 8px; }
+.ratebox{ grid-column:1 / -1; background:var(--note); border:1px solid var(--note-line); border-radius:10px; padding:5px 10px 6px; }
 .ratebox label{ display:block; font-weight:700; font-size:14px; margin-bottom:3px; }
 .rates{ display:grid; grid-template-columns:1fr; gap:6px 10px; }
 .rates.two{ grid-template-columns:1fr 1fr; }
+.f.wide{ grid-column:1 / -1; }
 .rates-title{ font-weight:700; font-size:14px; margin-bottom:2px; }
 .ratebox .rates label{ font-size:13px; font-weight:600; color:var(--muted); margin-bottom:1px; }
 .rates > div{ display:flex; flex-direction:column; justify-content:flex-end; min-width:0; }
-.hint{ margin:3px 0 0; font-size:13px; color:var(--muted); }
+.hint{ margin:2px 0 0; font-size:13px; color:var(--muted); }
 
 .seg{ display:flex; gap:3px; padding:3px; background:var(--soft); border-radius:9px; }
 .seg label{ flex:1 1 auto; position:relative; min-width:0; }
 .seg input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; margin:0; cursor:pointer; }
-.seg span{ display:block; text-align:center; padding:7px 2px; border-radius:6px; font-weight:600; color:var(--muted); font-family:var(--font-num); font-size:16px; line-height:1.2; white-space:nowrap; }
+.seg span{ display:block; text-align:center; padding:5px 2px; border-radius:6px; font-weight:600; color:var(--muted); font-family:var(--font-num); font-size:16px; line-height:1.2; white-space:nowrap; }
 .seg input:checked + span{ background:var(--accent); color:var(--accent-ink); }
 .seg input:focus-visible + span{ outline:2px solid var(--accent); outline-offset:2px; }
 
 /* Price summary */
-.summary{ background:var(--ink); color:var(--bg); border-radius:12px; padding:10px 16px; }
+.summary{ background:var(--ink); color:var(--bg); border-radius:12px; padding:8px 16px; }
 .sum-label{ font-size:14px; opacity:.85; }
-.sum-big{ font-family:var(--font-num); font-weight:700; font-size:40px; line-height:1.05; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+.sum-big{ font-family:var(--font-num); font-weight:700; font-size:36px; line-height:1.05; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
 .sum-sub{ display:flex; flex-wrap:wrap; gap:2px 18px; font-size:14px; margin-top:2px; }
 .sum-sub b{ font-family:var(--font-num); font-size:18px; font-weight:700; font-variant-numeric:tabular-nums; }
 .sum-need{ font-weight:600; color:var(--tape); margin-top:2px; }
@@ -125,6 +126,7 @@ textarea{ resize:vertical; min-height:60px; }
 /* Bag layout diagram */
 .diagram{ margin:6px 0 4px; display:flex; flex-direction:column; align-items:center; }
 .diagram svg{ display:block; max-width:100%; height:auto; }
+.diagram figcaption:empty{ display:none; }
 .diagram figcaption{ font-size:14px; color:var(--muted); text-align:center; margin-top:2px; }
 .dg text{ font-family:var(--font-num); font-size:13px; fill:var(--ink); }
 .dg .m{ fill:var(--muted); }
@@ -136,10 +138,12 @@ textarea{ resize:vertical; min-height:60px; }
 
 /* Breakdown rows */
 .block + .block{ margin-top:10px; }
-.row{ display:flex; justify-content:space-between; align-items:baseline; gap:14px; padding:6px 0; border-bottom:1px solid var(--line); }
-.row-name{ font-weight:600; }
-.row-how{ display:block; font-size:13.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
-.row-val{ font-family:var(--font-num); font-weight:600; font-size:18px; white-space:nowrap; font-variant-numeric:tabular-nums; text-align:right; }
+.row{ display:grid; grid-template-columns:minmax(0, 1fr) auto; column-gap:14px; align-items:baseline; padding:6px 0; border-bottom:1px solid var(--line); }
+.row > div{ display:contents; }
+.row-name{ grid-column:1; grid-row:1; font-weight:600; }
+.row-how{ grid-column:1 / -1; grid-row:2; display:block; font-size:13.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.row-val{ grid-column:2; grid-row:1; font-family:var(--font-num); font-weight:600; font-size:18px; white-space:nowrap; font-variant-numeric:tabular-nums; text-align:right; }
+.row:last-child{ border-bottom:0; }
 .row.total{ border-bottom:0; border-top:2px solid var(--ink); margin-top:-1px; }
 .row.total .row-val{ font-size:21px; font-weight:700; }
 .row.pending .row-val{ color:var(--muted); font-weight:500; font-size:16px; }
@@ -214,7 +218,7 @@ a.btn{ text-decoration:none; display:inline-block; }
   <!-- Column 1: order details and price -->
   <div class="col c1">
     <section class="card" aria-labelledby="orderHeading">
-      <h2 id="orderHeading" style="margin-bottom:6px">Order details</h2>
+      <h2 id="orderHeading" style="margin-bottom:4px">Order details</h2>
       <div class="inputs">
         <div class="f">
           <label for="size">Bag size <span class="palmic">(W × D + flap, inch)</span></label>
@@ -228,10 +232,10 @@ a.btn{ text-decoration:none; display:inline-block; }
           </div>
         </fieldset>
         <div class="custom" id="customRow" hidden>
-          <label class="mini-f"><span>Width (in)</span><input id="cw" type="number" inputmode="decimal" min="0" step="0.25"></label>
-          <label class="mini-f"><span>Depth (in)</span><input id="cd" type="number" inputmode="decimal" min="0" step="0.25"></label>
-          <label class="mini-f"><span>Flap (in)</span><input id="cf" type="number" inputmode="decimal" min="0" step="0.25"></label>
-          <label class="mini-f"><span>Labour & profit ₹</span><input id="cl" type="number" inputmode="decimal" min="0" step="0.5" title="Labour & profit, ₹ per 1000 bags"></label>
+          <label class="mini-f"><span>Width (in)</span><input id="cw" type="number" inputmode="decimal" min="0" step="any"></label>
+          <label class="mini-f"><span>Depth (in)</span><input id="cd" type="number" inputmode="decimal" min="0" step="any"></label>
+          <label class="mini-f"><span>Flap (in)</span><input id="cf" type="number" inputmode="decimal" min="0" step="any"></label>
+          <label class="mini-f"><span id="clLabel">Labour ₹/1000</span><input id="cl" type="number" inputmode="decimal" min="0" step="any"></label>
         </div>
         <fieldset class="f" id="micronField">
           <legend>Bag micron</legend>
@@ -253,21 +257,32 @@ a.btn{ text-decoration:none; display:inline-block; }
         </fieldset>
         <div class="f">
           <label for="qty">Quantity (pieces)</label>
-          <input id="qty" type="number" inputmode="numeric" min="0" step="1000">
+          <input id="qty" type="number" inputmode="numeric" min="1" step="1" placeholder="1000">
         </div>
+        <fieldset class="f wide">
+          <legend>Labour & profit charged</legend>
+          <div class="seg">
+            <label><input type="radio" name="labBasis" value="per1000"><span>Per 1000 bags</span></label>
+            <label><input type="radio" name="labBasis" value="kg"><span>Per kg</span></label>
+          </div>
+        </fieldset>
         <div class="ratebox">
           <div class="rates-title" id="ratesTitle">Today’s rates (₹ per kg)</div>
           <div class="rates" id="ratesRow" role="group" aria-labelledby="ratesTitle">
             <div><label for="rate">Plastic</label>
-            <input id="rate" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Enter rate" aria-label="Today’s plastic rate, ₹ per kg"></div>
+            <input id="rate" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter rate" aria-label="Today’s plastic rate, ₹ per kg"></div>
             <div id="palRateWrap" hidden><label for="palRate">Pal</label>
-            <input id="palRate" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Enter rate" aria-label="Today’s pal rate, ₹ per kg"></div>
+            <input id="palRate" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter rate" aria-label="Today’s pal rate, ₹ per kg"></div>
           </div>
           <p class="hint">Rates change daily, so check them before every quote.</p>
         </div>
       </div>
     </section>
 
+  </div>
+
+  <!-- Column 2: price breakdown -->
+  <div class="col c3">
     <section class="summary" aria-live="polite" aria-label="Price">
       <div class="sum-label" id="sLabel">Price per 1000 bags</div>
       <div class="sum-big" id="sBig">—</div>
@@ -277,13 +292,9 @@ a.btn{ text-decoration:none; display:inline-block; }
       </div>
       <div class="sum-need" id="sNeed" hidden>Enter today’s plastic rate to see the price.</div>
     </section>
-  </div>
-
-  <!-- Column 2: price breakdown -->
-  <div class="col c3">
     <section class="card" aria-labelledby="priceHeading">
       <div class="block">
-        <h2 id="priceHeading">Price for 1000 bags</h2>
+        <h2 id="priceHeading">Price breakdown</h2>
         <div id="priceRows"></div>
       </div>
     </section>
@@ -308,10 +319,10 @@ a.btn{ text-decoration:none; display:inline-block; }
 
   var DEFAULTS = {
     flap: 1, kPP: 1705, kLDPE: 1685, microns: [29, 37, 51], palMicron: 25,
-    labourPer1000: 25, tapeRate: 3, tapeUnit: 'per1000', wastagePct: 0,
+    labourPer1000: 25, labourPerKg: 35, tapeRate: 3, tapeUnit: 'per1000', wastagePct: 0,
     sizes: [[4,5],[4,8],[5,6],[5,8]]
   };
-  var ODEF = { size:'4x5', w:4, d:5, material:'pp', micron:29, pal:false, palMicron:'', tape:true, rate:'', qty:1000, cflap:1, clab:25, palRate:'' };
+  var ODEF = { size:'4x5', w:4, d:5, material:'pp', micron:29, pal:false, palMicron:'', tape:true, rate:'', qty:1000, cflap:1, clab:25, clabKg:35, labBasis:'per1000', palRate:'' };
   var KS = 'bagcalc.settings.v1', KO = 'bagcalc.order.v1';
 
   function lsGet(k){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } }
@@ -329,17 +340,19 @@ a.btn{ text-decoration:none; display:inline-block; }
     if (!o.microns.length) o.microns = d.microns.slice();
     o.palMicron = posNum(x.palMicron, d.palMicron);
     o.labourPer1000 = nonNeg(x.labourPer1000, d.labourPer1000);
+    o.labourPerKg = nonNeg(x.labourPerKg, d.labourPerKg);
     o.tapeRate = nonNeg(x.tapeRate, d.tapeRate);
     o.tapeUnit = ['per1000','meter','inch'].indexOf(x.tapeUnit) >= 0 ? x.tapeUnit : d.tapeUnit;
     o.wastagePct = nonNeg(x.wastagePct, d.wastagePct);
     o.sizes = Array.isArray(x.sizes) ? x.sizes.map(function(p){
-      if (Array.isArray(p)) return { w:Number(p[0]), d:Number(p[1]), labour: p.length > 2 ? Number(p[2]) : NaN, flap: p.length > 3 ? Number(p[3]) : NaN };
-      if (p && typeof p === 'object') return { w:Number(p.w), d:Number(p.d), labour:Number(p.labour), flap:Number(p.flap) };
+      if (Array.isArray(p)) return { w:Number(p[0]), d:Number(p[1]), labour: p.length > 2 ? Number(p[2]) : NaN, flap: p.length > 3 ? Number(p[3]) : NaN, labourKg: p.length > 4 ? Number(p[4]) : NaN };
+      if (p && typeof p === 'object') return { w:Number(p.w), d:Number(p.d), labour:Number(p.labour), flap:Number(p.flap), labourKg:Number(p.labourKg) };
       return null;
     }).filter(function(p){ return p && p.w > 0 && p.d > 0; }) : [];
-    if (!o.sizes.length) o.sizes = d.sizes.map(function(p){ return { w:p[0], d:p[1], labour:NaN, flap:NaN }; });
+    if (!o.sizes.length) o.sizes = d.sizes.map(function(p){ return { w:p[0], d:p[1], labour:NaN, flap:NaN, labourKg:NaN }; });
     o.sizes.forEach(function(p){
       if (!(isFinite(p.labour) && p.labour >= 0)) p.labour = o.labourPer1000;
+      if (!(isFinite(p.labourKg) && p.labourKg >= 0)) p.labourKg = o.labourPerKg;
       if (!(isFinite(p.flap) && p.flap >= 0)) p.flap = o.flap;
     });
     o.updatedAt = Number(x.updatedAt) > 0 ? Number(x.updatedAt) : 0;
@@ -368,6 +381,7 @@ a.btn{ text-decoration:none; display:inline-block; }
   // ---------- formatting ----------
   // clean tiny computer rounding errors (e.g. 44.449999… → 44.45) before showing a number
   function clean(n){ return Number(Number(n).toPrecision(12)); }
+  function r2(n){ return Math.round(clean(n) * 100) / 100; }
   function fN(n, dp){ return clean(n).toLocaleString('en-IN', { maximumFractionDigits: dp == null ? 3 : dp }); }
   function fKg(n){ return clean(n).toLocaleString('en-IN', { minimumFractionDigits:4, maximumFractionDigits:4 }) + ' kg'; }
   function fRs(n){ return '₹' + clean(n).toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
@@ -379,11 +393,12 @@ a.btn{ text-decoration:none; display:inline-block; }
     if (o.size !== 'custom'){
       for (var i = 0; i < S.sizes.length; i++){
         var p = S.sizes[i];
-        if (key(p.w, p.d) === o.size) return { v:p.labour, flap:p.flap, custom:false };
+        if (key(p.w, p.d) === o.size) return { v:p.labour, vkg:p.labourKg, flap:p.flap, custom:false };
       }
     }
     var cf = Number(o.cflap), cl = Number(o.clab);
-    return { v: (o.clab !== '' && o.clab != null && isFinite(cl) && cl >= 0) ? cl : 25, flap: (o.cflap !== '' && o.cflap != null && isFinite(cf) && cf >= 0) ? cf : 1, custom:true };
+    var ck = Number(o.clabKg);
+    return { v: (o.clab !== '' && o.clab != null && isFinite(cl) && cl >= 0) ? cl : 25, vkg: (o.clabKg !== '' && o.clabKg != null && isFinite(ck) && ck >= 0) ? ck : 35, flap: (o.cflap !== '' && o.cflap != null && isFinite(cf) && cf >= 0) ? cf : 1, custom:true };
   }
 
   // ---------- calculation ----------
@@ -406,7 +421,8 @@ a.btn{ text-decoration:none; display:inline-block; }
     var bagCost = hasRate ? bagUsed * rate : 0;               // bag film × plastic rate
     var palCost = (o.pal && hasPalRate) ? palUsed * palRate : 0;  // pal × pal rate
     var plastic = bagCost + palCost;
-    var labour = lab.v;
+    var perKgBasis = o.labBasis === 'kg';
+    var labour = perKgBasis ? lab.vkg * netKg : lab.v;   // per 1000 bags
     var tapeIn = o.tape ? 1000 * W : 0;
     var tapeM = tapeIn * 0.0254;
     var tape = 0;
@@ -419,7 +435,7 @@ a.btn{ text-decoration:none; display:inline-block; }
     return {
       W:W, D:D, K:K, pm:pm, flap:flap, roll:roll, bagKg:bagKg, palKg:palKg, netKg:netKg, usedKg:usedKg,
       rate:rate, hasRate:hasRate, palRate:palRate, hasPalRate:hasPalRate, ready: hasRate && hasPalRate,
-      bagUsed:bagUsed, palUsed:palUsed, bagCost:bagCost, palCost:palCost, plastic:plastic, labour:labour, labourCustom:lab.custom,
+      bagUsed:bagUsed, palUsed:palUsed, bagCost:bagCost, palCost:palCost, plastic:plastic, labour:labour, labourCustom:lab.custom, labRate: perKgBasis ? lab.vkg : lab.v, perKgBasis:perKgBasis,
       tapeIn:tapeIn, tapeM:tapeM, tape:tape, total:total,
       perPiece: total / 1000, perKg: netKg > 0 ? total / netKg : 0
     };
@@ -473,7 +489,8 @@ a.btn{ text-decoration:none; display:inline-block; }
     buildMicronSeg();
     $('customRow').hidden = O.size !== 'custom';
     $('cf').value = O.cflap;
-    $('cl').value = O.clab;
+    setRadio('labBasis', O.labBasis === 'kg' ? 'kg' : 'per1000');
+    showLabourBox();
     if (O.size === 'custom'){ $('cw').value = O.w || ''; $('cd').value = O.d || ''; }
     setRadio('material', O.material === 'ldpe' ? 'ldpe' : 'pp');
     setRadio('pal', O.pal ? 'yes' : 'no');
@@ -493,7 +510,7 @@ a.btn{ text-decoration:none; display:inline-block; }
     var bw = W * s, bh = R * s;
     var x0 = 4, y0 = 8;
     var fH = flap * s, dH = D * s;
-    var vbW = x0 + bw + 124, vbH = y0 + bh + 38;
+    var vbW = x0 + bw + 196, vbH = y0 + bh + 38;
     var lx = x0 + bw + 10;
     var yFlapMid = y0 + fH / 2;
     var yBackMid = y0 + fH + dH / 2;
@@ -517,6 +534,13 @@ a.btn{ text-decoration:none; display:inline-block; }
     svg += '<line class="dim" x1="' + x0 + '" y1="' + (yd - 4).toFixed(1) + '" x2="' + x0 + '" y2="' + (yd + 4).toFixed(1) + '"/>';
     svg += '<line class="dim" x1="' + (x0 + bw).toFixed(1) + '" y1="' + (yd - 4).toFixed(1) + '" x2="' + (x0 + bw).toFixed(1) + '" y2="' + (yd + 4).toFixed(1) + '"/>';
     svg += '<text x="' + (x0 + bw / 2).toFixed(1) + '" y="' + (yd + 19).toFixed(1) + '" text-anchor="middle">' + fN(W) + ' in cut</text>';
+    // roll width bracket on the right
+    var bx = lx + 112, yt = y0, yb = y0 + bh, ym = (yt + yb) / 2;
+    svg += '<line class="dim" x1="' + bx.toFixed(1) + '" y1="' + yt.toFixed(1) + '" x2="' + bx.toFixed(1) + '" y2="' + yb.toFixed(1) + '"/>';
+    svg += '<line class="dim" x1="' + (bx - 4).toFixed(1) + '" y1="' + yt.toFixed(1) + '" x2="' + (bx + 4).toFixed(1) + '" y2="' + yt.toFixed(1) + '"/>';
+    svg += '<line class="dim" x1="' + (bx - 4).toFixed(1) + '" y1="' + yb.toFixed(1) + '" x2="' + (bx + 4).toFixed(1) + '" y2="' + yb.toFixed(1) + '"/>';
+    svg += '<text x="' + (bx + 8).toFixed(1) + '" y="' + (ym - 2).toFixed(1) + '" style="font-weight:700">' + fN(R) + ' in</text>';
+    svg += '<text class="m" x="' + (bx + 8).toFixed(1) + '" y="' + (ym + 13).toFixed(1) + '">roll width</text>';
     svg += '</svg>';
     return svg;
   }
@@ -527,6 +551,7 @@ a.btn{ text-decoration:none; display:inline-block; }
     if (!valid){
       $('diagram').textContent = '';
       $('diagramCap').textContent = 'Enter the bag width and depth.';
+      $('sLabel').textContent = 'Price';
       $('sBig').textContent = '—'; $('sSub').hidden = true;
       $('sNeed').hidden = false; $('sNeed').textContent = 'Enter the bag width and depth.';
       fill($('weightRows'), []); fill($('priceRows'), []);
@@ -540,10 +565,14 @@ a.btn{ text-decoration:none; display:inline-block; }
     var qn = Math.floor(Number(O.qty));
     var useQ = qn > 0;
     $('sLabel').textContent = 'Price for ' + (useQ ? qn : 1000).toLocaleString('en-IN') + ' bags';
+    // each price line is rounded to the paisa; the total is the sum of those lines
+    var fq = (useQ ? qn : 1000) / 1000;
+    var amt = { bag: r2(c.bagCost * fq), pal: r2(c.palCost * fq), lab: r2(c.labour * fq), tape: r2(c.tape * fq) };
+    amt.total = r2(amt.bag + amt.pal + amt.lab + amt.tape);
     if (c.ready){
-      $('sBig').textContent = fRs(useQ ? c.total * qn / 1000 : c.total);
-      $('sPiece').textContent = fRs3(c.perPiece);
-      $('sKg').textContent = fRs(c.perKg);
+      $('sBig').textContent = fRs(amt.total);
+      $('sPiece').textContent = fRs3(amt.total / (useQ ? qn : 1000));
+      $('sKg').textContent = fRs(c.netKg > 0 ? amt.total / (c.netKg * fq) : 0);
       $('sSub').hidden = false; $('sNeed').hidden = true;
     } else {
       $('sBig').textContent = '—';
@@ -553,14 +582,14 @@ a.btn{ text-decoration:none; display:inline-block; }
 
     // diagram
     $('diagram').innerHTML = diagram(c.W, c.D, c.flap, O.tape);
-    $('diagramCap').textContent = 'Roll width ' + fN(c.D) + ' + ' + fN(c.D) + ' + ' + fN(c.flap) + ' = ' + fN(c.roll) + ' in' + (O.pal ? ', plus pal ' + fN(c.W) + ' × ' + fN(c.D) + ' in' : '');
+    $('diagramCap').textContent = '';
 
     // everything below is for the entered quantity (1000 bags when it is empty)
     var qq = Math.floor(Number(O.qty)); if (!(qq > 0)) qq = 1000;
     var f = qq / 1000, qLabel = qq.toLocaleString('en-IN');
     var one = qq === 1000, xf = one ? '' : ' × ' + fN(f, 3);
     $('weightHeading').textContent = 'Weight for ' + qLabel + ' bags';
-    $('priceHeading').textContent = 'Price for ' + qLabel + ' bags';
+    $('priceHeading').textContent = 'Price breakdown';
 
     // weight
     var w = [];
@@ -577,27 +606,31 @@ a.btn{ text-decoration:none; display:inline-block; }
     var p = [];
     var wtxt = S.wastagePct > 0 ? ' + ' + fN(S.wastagePct, 2) + '% wastage = ' : '';
     var bagHow = fKg(c.bagKg * f) + (wtxt ? wtxt + fKg(c.bagUsed * f) : '') + ' × ' + (c.hasRate ? fRs(c.rate) : 'today’s plastic rate');
-    if (c.hasRate) p.push(row('Bag plastic', bagHow, fRs(c.bagCost * f)));
+    if (c.hasRate) p.push(row('Bag plastic', bagHow, fRs(amt.bag)));
     else p.push(row('Bag plastic', bagHow, 'Enter rate', 'pending'));
     if (O.pal){
       var palHow = fKg(c.palKg * f) + (wtxt ? wtxt + fKg(c.palUsed * f) : '') + ' × ' + (c.hasPalRate ? fRs(c.palRate) : 'today’s pal rate');
-      if (c.hasPalRate) p.push(row('Pal plastic', palHow, fRs(c.palCost * f)));
+      if (c.hasPalRate) p.push(row('Pal plastic', palHow, fRs(amt.pal)));
       else p.push(row('Pal plastic', palHow, 'Enter rate', 'pending'));
     }
-    p.push(row('Labour & profit', (c.labourCustom ? 'Custom size rate: ' : 'Rate for ' + fN(c.W) + ' × ' + fN(c.D) + ' size: ') + fRs(c.labour) + ' per 1000' + xf, fRs(c.labour * f)));
+    var labWho = c.labourCustom ? 'Custom size rate: ' : 'Rate for ' + fN(c.W) + ' × ' + fN(c.D) + ' size: ';
+    p.push(row('Labour & profit', labWho + (c.perKgBasis ? fRs(c.labRate) + ' per kg × ' + fKg(c.netKg * f) : fRs(c.labRate) + ' per 1000' + xf), fRs(amt.lab)));
     if (O.tape){
       var tHow;
       if (S.tapeUnit === 'per1000') tHow = fN(c.W) + ' in × ' + fRs(S.tapeRate) + ' per inch' + (one ? '' : ' = ' + fRs(c.tape) + ' per 1000' + xf);
       else if (S.tapeUnit === 'meter') tHow = fN(c.tapeM * f, 1) + ' m × ' + fRs(S.tapeRate) + ' per m';
       else tHow = fN(c.tapeIn * f, 0) + ' in × ' + fRs(S.tapeRate) + ' per inch';
-      p.push(row('Tape', tHow, fRs(c.tape * f)));
+      p.push(row('Tape', tHow, fRs(amt.tape)));
     }
-    if (c.ready) p.push(row('Total for ' + qLabel + ' bags', '', fRs(c.total * f), 'total'));
+    if (c.ready) p.push(row('Total for ' + qLabel + ' bags', '', fRs(amt.total), 'total'));
     else p.push(row('Total for ' + qLabel + ' bags', 'Needs today’s rates', 'Enter rate', 'total pending'));
     fill($('priceRows'), p);
   }
 
   function saveOrder(){ lsSet(KO, O); }
+
+  // scrolling with the mouse wheel over a number box must not change the number
+  document.addEventListener('wheel', function(e){ var t = e.target; if (t && t.type === 'number' && t === document.activeElement) t.blur(); }, { passive:true });
 
   // ---------- events ----------
   $('size').addEventListener('change', function(e){
@@ -615,7 +648,15 @@ a.btn{ text-decoration:none; display:inline-block; }
   $('cw').addEventListener('input', function(e){ O.w = Number(e.target.value) || 0; saveOrder(); render(); });
   $('cd').addEventListener('input', function(e){ O.d = Number(e.target.value) || 0; saveOrder(); render(); });
   $('cf').addEventListener('input', function(e){ O.cflap = e.target.value; saveOrder(); render(); });
-  $('cl').addEventListener('input', function(e){ O.clab = e.target.value; saveOrder(); render(); });
+  $('cl').addEventListener('input', function(e){ if (O.labBasis === 'kg') O.clabKg = e.target.value; else O.clab = e.target.value; saveOrder(); render(); });
+  function showLabourBox(){
+    var kg = O.labBasis === 'kg';
+    $('clLabel').textContent = kg ? 'Labour ₹/kg' : 'Labour ₹/1000';
+    $('cl').placeholder = kg ? '35' : '25';
+    $('cf').placeholder = '1';
+    $('cl').value = kg ? O.clabKg : O.clab;
+    $('cl').setAttribute('aria-label', kg ? 'Labour & profit, ₹ per kg' : 'Labour & profit, ₹ per 1000 bags');
+  }
   document.addEventListener('change', function(e){
     var t = e.target;
     if (!t || t.type !== 'radio') return;
@@ -628,6 +669,7 @@ a.btn{ text-decoration:none; display:inline-block; }
       showPalRate();
     }
     else if (t.name === 'tape') O.tape = t.value === 'yes';
+    else if (t.name === 'labBasis'){ O.labBasis = t.value; showLabourBox(); }
     else return;
     saveOrder(); render();
   });
