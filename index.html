@@ -100,6 +100,11 @@ textarea{ resize:vertical; min-height:60px; }
 .palmic{ font-weight:600; color:var(--muted); }
 .ratebox{ grid-column:1 / -1; background:var(--note); border:1px solid var(--note-line); border-radius:10px; padding:6px 10px 8px; }
 .ratebox label{ display:block; font-weight:700; font-size:14px; margin-bottom:3px; }
+.rates{ display:grid; grid-template-columns:1fr; gap:6px 10px; }
+.rates.two{ grid-template-columns:1fr 1fr; }
+.rates-title{ font-weight:700; font-size:14px; margin-bottom:2px; }
+.ratebox .rates label{ font-size:13px; font-weight:600; color:var(--muted); margin-bottom:1px; }
+.rates > div{ display:flex; flex-direction:column; justify-content:flex-end; min-width:0; }
 .hint{ margin:3px 0 0; font-size:13px; color:var(--muted); }
 
 .seg{ display:flex; gap:3px; padding:3px; background:var(--soft); border-radius:9px; }
@@ -251,9 +256,14 @@ a.btn{ text-decoration:none; display:inline-block; }
           <input id="qty" type="number" inputmode="numeric" min="0" step="1000">
         </div>
         <div class="ratebox">
-          <label for="rate">Today’s plastic rate (₹ per kg)</label>
-          <input id="rate" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Enter rate">
-          <p class="hint">This changes daily, so check it before every quote.</p>
+          <div class="rates-title" id="ratesTitle">Today’s rates (₹ per kg)</div>
+          <div class="rates" id="ratesRow" role="group" aria-labelledby="ratesTitle">
+            <div><label for="rate">Plastic</label>
+            <input id="rate" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Enter rate" aria-label="Today’s plastic rate, ₹ per kg"></div>
+            <div id="palRateWrap" hidden><label for="palRate">Pal</label>
+            <input id="palRate" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Enter rate" aria-label="Today’s pal rate, ₹ per kg"></div>
+          </div>
+          <p class="hint">Rates change daily, so check them before every quote.</p>
         </div>
       </div>
     </section>
@@ -301,7 +311,7 @@ a.btn{ text-decoration:none; display:inline-block; }
     labourPer1000: 25, tapeRate: 3, tapeUnit: 'per1000', wastagePct: 0,
     sizes: [[4,5],[4,8],[5,6],[5,8]]
   };
-  var ODEF = { size:'4x5', w:4, d:5, material:'pp', micron:29, pal:false, palMicron:'', tape:true, rate:'', qty:1000, cflap:1, clab:25 };
+  var ODEF = { size:'4x5', w:4, d:5, material:'pp', micron:29, pal:false, palMicron:'', tape:true, rate:'', qty:1000, cflap:1, clab:25, palRate:'' };
   var KS = 'bagcalc.settings.v1', KO = 'bagcalc.order.v1';
 
   function lsGet(k){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } }
@@ -356,10 +366,12 @@ a.btn{ text-decoration:none; display:inline-block; }
   O.palMicron = S.palMicron;
 
   // ---------- formatting ----------
-  function fN(n, dp){ return Number(n).toLocaleString('en-IN', { maximumFractionDigits: dp == null ? 3 : dp }); }
-  function fKg(n){ return n.toLocaleString('en-IN', { minimumFractionDigits:4, maximumFractionDigits:4 }) + ' kg'; }
-  function fRs(n){ return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
-  function fRs3(n){ return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits:3, maximumFractionDigits:3 }); }
+  // clean tiny computer rounding errors (e.g. 44.449999… → 44.45) before showing a number
+  function clean(n){ return Number(Number(n).toPrecision(12)); }
+  function fN(n, dp){ return clean(n).toLocaleString('en-IN', { maximumFractionDigits: dp == null ? 3 : dp }); }
+  function fKg(n){ return clean(n).toLocaleString('en-IN', { minimumFractionDigits:4, maximumFractionDigits:4 }) + ' kg'; }
+  function fRs(n){ return '₹' + clean(n).toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+  function fRs3(n){ return '₹' + clean(n).toLocaleString('en-IN', { minimumFractionDigits:3, maximumFractionDigits:3 }); }
   function key(w, d){ return w + 'x' + d; }
 
   // ---------- labour & profit for the chosen size ----------
@@ -385,10 +397,15 @@ a.btn{ text-decoration:none; display:inline-block; }
     var pm = Number(o.palMicron) > 0 ? Number(o.palMicron) : S.palMicron;
     var palKg = o.pal ? W * D * pm / K : 0;
     var netKg = bagKg + palKg;
-    var usedKg = netKg * (1 + S.wastagePct / 100);
+    var wf = 1 + S.wastagePct / 100;
+    var usedKg = netKg * wf, bagUsed = bagKg * wf, palUsed = palKg * wf;
     var rate = Number(o.rate);
     var hasRate = o.rate !== '' && o.rate != null && isFinite(rate) && rate > 0;
-    var plastic = hasRate ? usedKg * rate : 0;
+    var palRate = Number(o.palRate);
+    var hasPalRate = !o.pal || (o.palRate !== '' && o.palRate != null && isFinite(palRate) && palRate > 0);
+    var bagCost = hasRate ? bagUsed * rate : 0;               // bag film × plastic rate
+    var palCost = (o.pal && hasPalRate) ? palUsed * palRate : 0;  // pal × pal rate
+    var plastic = bagCost + palCost;
     var labour = lab.v;
     var tapeIn = o.tape ? 1000 * W : 0;
     var tapeM = tapeIn * 0.0254;
@@ -401,7 +418,8 @@ a.btn{ text-decoration:none; display:inline-block; }
     var total = plastic + labour + tape;
     return {
       W:W, D:D, K:K, pm:pm, flap:flap, roll:roll, bagKg:bagKg, palKg:palKg, netKg:netKg, usedKg:usedKg,
-      rate:rate, hasRate:hasRate, plastic:plastic, labour:labour, labourCustom:lab.custom,
+      rate:rate, hasRate:hasRate, palRate:palRate, hasPalRate:hasPalRate, ready: hasRate && hasPalRate,
+      bagUsed:bagUsed, palUsed:palUsed, bagCost:bagCost, palCost:palCost, plastic:plastic, labour:labour, labourCustom:lab.custom,
       tapeIn:tapeIn, tapeM:tapeM, tape:tape, total:total,
       perPiece: total / 1000, perKg: netKg > 0 ? total / netKg : 0
     };
@@ -463,6 +481,8 @@ a.btn{ text-decoration:none; display:inline-block; }
     $('palMicRow').hidden = !O.pal;
     $('palMic').textContent = fN(S.palMicron);
     $('rate').value = O.rate;
+    $('palRate').value = O.palRate;
+    showPalRate();
     $('qty').value = O.qty;
   }
 
@@ -520,7 +540,7 @@ a.btn{ text-decoration:none; display:inline-block; }
     var qn = Math.floor(Number(O.qty));
     var useQ = qn > 0;
     $('sLabel').textContent = 'Price for ' + (useQ ? qn : 1000).toLocaleString('en-IN') + ' bags';
-    if (c.hasRate){
+    if (c.ready){
       $('sBig').textContent = fRs(useQ ? c.total * qn / 1000 : c.total);
       $('sPiece').textContent = fRs3(c.perPiece);
       $('sKg').textContent = fRs(c.perKg);
@@ -528,7 +548,7 @@ a.btn{ text-decoration:none; display:inline-block; }
     } else {
       $('sBig').textContent = '—';
       $('sSub').hidden = true; $('sNeed').hidden = false;
-      $('sNeed').textContent = 'Enter today’s plastic rate to see the price.';
+      $('sNeed').textContent = !c.hasRate ? 'Enter today’s plastic rate to see the price.' : 'Enter today’s pal rate to see the price.';
     }
 
     // diagram
@@ -555,9 +575,15 @@ a.btn{ text-decoration:none; display:inline-block; }
 
     // price
     var p = [];
-    var plasticHow = (S.wastagePct > 0 ? fKg(c.netKg * f) + ' + ' + fN(S.wastagePct, 2) + '% wastage = ' + fKg(c.usedKg * f) : fKg(c.netKg * f)) + (c.hasRate ? ' × ' + fRs(c.rate) : '');
-    if (c.hasRate) p.push(row('Plastic', plasticHow, fRs(c.plastic * f)));
-    else p.push(row('Plastic', plasticHow + ' × today’s rate', 'Enter rate', 'pending'));
+    var wtxt = S.wastagePct > 0 ? ' + ' + fN(S.wastagePct, 2) + '% wastage = ' : '';
+    var bagHow = fKg(c.bagKg * f) + (wtxt ? wtxt + fKg(c.bagUsed * f) : '') + ' × ' + (c.hasRate ? fRs(c.rate) : 'today’s plastic rate');
+    if (c.hasRate) p.push(row('Bag plastic', bagHow, fRs(c.bagCost * f)));
+    else p.push(row('Bag plastic', bagHow, 'Enter rate', 'pending'));
+    if (O.pal){
+      var palHow = fKg(c.palKg * f) + (wtxt ? wtxt + fKg(c.palUsed * f) : '') + ' × ' + (c.hasPalRate ? fRs(c.palRate) : 'today’s pal rate');
+      if (c.hasPalRate) p.push(row('Pal plastic', palHow, fRs(c.palCost * f)));
+      else p.push(row('Pal plastic', palHow, 'Enter rate', 'pending'));
+    }
     p.push(row('Labour & profit', (c.labourCustom ? 'Custom size rate: ' : 'Rate for ' + fN(c.W) + ' × ' + fN(c.D) + ' size: ') + fRs(c.labour) + ' per 1000' + xf, fRs(c.labour * f)));
     if (O.tape){
       var tHow;
@@ -566,8 +592,8 @@ a.btn{ text-decoration:none; display:inline-block; }
       else tHow = fN(c.tapeIn * f, 0) + ' in × ' + fRs(S.tapeRate) + ' per inch';
       p.push(row('Tape', tHow, fRs(c.tape * f)));
     }
-    if (c.hasRate) p.push(row('Total for ' + qLabel + ' bags', '', fRs(c.total * f), 'total'));
-    else p.push(row('Total for ' + qLabel + ' bags', 'Needs today’s plastic rate', 'Enter rate', 'total pending'));
+    if (c.ready) p.push(row('Total for ' + qLabel + ' bags', '', fRs(c.total * f), 'total'));
+    else p.push(row('Total for ' + qLabel + ' bags', 'Needs today’s rates', 'Enter rate', 'total pending'));
     fill($('priceRows'), p);
   }
 
@@ -599,12 +625,15 @@ a.btn{ text-decoration:none; display:inline-block; }
       O.pal = t.value === 'yes';
       if (O.pal){ O.palMicron = S.palMicron; }
       $('palMicRow').hidden = !O.pal;
+      showPalRate();
     }
     else if (t.name === 'tape') O.tape = t.value === 'yes';
     else return;
     saveOrder(); render();
   });
   $('rate').addEventListener('input', function(e){ O.rate = e.target.value; saveOrder(); render(); });
+  $('palRate').addEventListener('input', function(e){ O.palRate = e.target.value; saveOrder(); render(); });
+  function showPalRate(){ $('palRateWrap').hidden = !O.pal; $('ratesRow').classList.toggle('two', !!O.pal); }
   $('qty').addEventListener('input', function(e){ O.qty = e.target.value; saveOrder(); render(); });
 
   // ---------- shared settings on GitHub ----------
