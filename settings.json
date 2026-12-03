@@ -9,6 +9,9 @@
   ],
   "palMicron": 25,
   "labourPer1000": 25,
+  "print2": 40,
+  "print4": 60,
+  "print6": 80,
   "tapeRate": 4,
   "tapeUnit": "per1000",
   "wastagePct": 1,
@@ -74,5 +77,5 @@
       "flap": 1
     }
   ],
-  "updatedAt": 1796282190570
+  "updatedAt": 1796317739398
 }
