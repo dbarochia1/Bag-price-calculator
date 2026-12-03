@@ -11,7 +11,7 @@
   "labourPer1000": 25,
   "tapeRate": 4,
   "tapeUnit": "per1000",
-  "wastagePct": 1,
+  "wastagePct": 0,
   "sizes": [
     {
       "w": 3,
@@ -74,5 +74,5 @@
       "flap": 1
     }
   ],
-  "updatedAt": 1796116001536
+  "updatedAt": 1796281796380
 }
