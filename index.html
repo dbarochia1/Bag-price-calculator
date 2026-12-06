@@ -154,8 +154,8 @@
     // grand total
     $('gTotal').textContent = fRs(T.total);
     var gs = $('gStats'); gs.textContent = '';
-    [[n + (n === 1 ? ' item' : ' items'), ''], [T.qty.toLocaleString('en-IN'), ' pieces'], [fN(T.kg, 4) + ' kg', ' total weight'],
-     [fN(T.usedKg, 4) + ' kg', ' plastic needed (with wastage)'], [fN(T.tapeM, 1) + ' m', ' tape needed'], [T.kg > 0 ? fRs(T.total / T.kg) : '—', ' average per kg']]
+    // items, pieces and weight are already in the Total row above, so only show what isn't there
+    [[fN(T.usedKg, 4) + ' kg', ' plastic needed (with wastage)'], [fN(T.tapeM, 1) + ' m', ' tape needed'], [T.kg > 0 ? fRs(T.total / T.kg) : '—', ' average per kg']]
       .forEach(function(p){ var sp = el('span'); sp.appendChild(el('b', '', p[0])); sp.appendChild(document.createTextNode(p[1])); gs.appendChild(sp); });
   }
 
