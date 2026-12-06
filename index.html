@@ -17,6 +17,7 @@
   </div>
   <div class="top-right">
     <p class="sync" id="syncTextHome" role="status" hidden></p>
+    <button type="button" class="btn btn-primary" id="exportPdf" hidden>Print / Save PDF</button>
     <a class="btn" id="openSettings" href="settings.html">Settings</a>
   </div>
 </header>
@@ -54,6 +55,7 @@
     <div class="gstats" id="gStats"></div>
   </section>
 </main>
+<section id="printReport" class="print-report" aria-hidden="true"></section>
 
 <dialog id="confirmDlg" aria-labelledby="cfMsg">
   <div class="cf-body">
@@ -89,6 +91,7 @@
 
   function renderHome(){
     var items = OL.items, n = items.length;
+    $('exportPdf').hidden = n === 0;
     $('itemsEmpty').hidden = n > 0;
     $('itemsWrap').hidden = n === 0;
     $('grandBox').hidden = n === 0;
@@ -168,6 +171,64 @@
       .forEach(function(p){ var sp = el('span'); sp.appendChild(el('b', '', p[0])); sp.appendChild(document.createTextNode(p[1])); gs.appendChild(sp); });
   }
 
+  function renderReport(){
+    var report = $('printReport'), totalQty = 0, totalWeight = 0, totalAmount = 0, pending = false;
+    report.textContent = '';
+    report.appendChild(el('h1', 'report-title', 'Price quotation'));
+    var meta = el('div', 'report-meta');
+    var customer = String(OL.customer || '').trim();
+    if (customer) meta.appendChild(el('p', '', 'Customer: ' + customer));
+    meta.appendChild(el('p', '', 'Date: ' + new Date().toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' })));
+    report.appendChild(meta);
+
+    var table = document.createElement('table');
+    table.className = 'report-table';
+    var head = document.createElement('thead'), headRow = document.createElement('tr');
+    ['Item', 'Details', 'Quantity', 'Weight (kg)', 'Amount'].forEach(function(label){
+      headRow.appendChild(el('th', '', label));
+    });
+    head.appendChild(headRow); table.appendChild(head);
+    var body = document.createElement('tbody');
+    OL.items.forEach(function(it, i){
+      var r = it.res, row = document.createElement('tr');
+      row.appendChild(el('td', '', (i + 1) + '. ' + r.label));
+      row.appendChild(el('td', '', r.desc));
+      row.appendChild(el('td', 'report-number', r.qty.toLocaleString('en-IN') + ' pcs'));
+      row.appendChild(el('td', 'report-number', fN(r.kg, 4)));
+      row.appendChild(el('td', 'report-number', r.ok ? fRs(r.a.total) : 'Pending'));
+      totalQty += r.qty;
+      totalWeight += r.kg;
+      if (r.ok) totalAmount += r.a.total;
+      else pending = true;
+      body.appendChild(row);
+    });
+    table.appendChild(body);
+    var foot = document.createElement('tfoot'), totalRow = document.createElement('tr');
+    totalRow.appendChild(el('td', '', 'Total'));
+    totalRow.appendChild(el('td', '', ''));
+    totalRow.appendChild(el('td', 'report-number', totalQty.toLocaleString('en-IN') + ' pcs'));
+    totalRow.appendChild(el('td', 'report-number', fN(totalWeight, 4)));
+    totalRow.appendChild(el('td', 'report-number', pending ? 'Pending' : fRs(r2(totalAmount))));
+    foot.appendChild(totalRow);
+    table.appendChild(foot); report.appendChild(table);
+  }
+
+  $('exportPdf').addEventListener('click', function(){
+    if (!OL.items.length) return;
+    if (typeof window.print !== 'function'){
+      A.setSync('PDF export is not supported in this browser.', true);
+      return;
+    }
+    renderReport();
+    document.body.classList.add('printing-report');
+    $('printReport').setAttribute('aria-hidden', 'false');
+    window.print();
+  });
+  window.addEventListener('afterprint', function(){
+    document.body.classList.remove('printing-report');
+    $('printReport').setAttribute('aria-hidden', 'true');
+  });
+
   $('addItem').addEventListener('click', function(){ location.href = 'item.html'; });
   function onAction(e){
     var b = e.target.closest('button[data-act]'); if (!b) return;
@@ -204,6 +265,7 @@
   function showRates(){ $('oRate').value = OL.rate || ''; $('oPalRate').value = OL.palRate || ''; }
   function onRate(){
     OL.rate = $('oRate').value; OL.palRate = $('oPalRate').value;
+    A.setRates(OL.rate, OL.palRate);
     A.repriceAll(OL); saveList(); renderHome();
   }
   $('oRate').addEventListener('input', onRate);
@@ -212,11 +274,15 @@
   $('custName').value = OL.customer || '';
   showRates();
   renderHome();
-  A.loadShared(renderHome);
+  A.loadShared(function(){
+    OL = A.loadOrder();
+    showRates();
+    renderHome();
+  });
 
   // keep this screen up to date when settings or the order change in another tab
   window.addEventListener('storage', function(e){
-    if (e.key === A.KS){ A.reloadSettings(); renderHome(); }
+    if (e.key === A.KS){ A.reloadSettings(); OL = A.loadOrder(); showRates(); renderHome(); }
     else if (e.key === A.KL){ OL = A.loadOrder(); $('custName').value = OL.customer || ''; showRates(); renderHome(); }
   });
   // coming back with the browser's Back button: show the latest order

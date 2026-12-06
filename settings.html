@@ -258,7 +258,7 @@
     G.repo = $('gRepo').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '');
     G.token = $('gToken').value.trim();
     lsSet(KG, G);
-    S = cleanSettings(r.value);
+    S = cleanSettings(Object.assign({}, S, r.value));
     O.palMicron = S.palMicron;
     var canPush = onPages && !!G.token && /^[^\/\s]+\/[^\/\s]+$/.test(G.repo);
     S.updatedAt = canPush ? Date.now() : prevT;

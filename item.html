@@ -394,7 +394,10 @@
   function applySettings(){
     S = A.S;
     O.palMicron = S.palMicron;
+    if (Number(S.rate) > 0) O.rate = S.rate;
+    if (Number(S.palRate) > 0) O.palRate = S.palRate;
     syncInputs(); render();
+    lockRates();
   }
 
   // ---------- title, Save item and Cancel ----------
@@ -433,6 +436,7 @@
     var newRate = false;
     if (!(Number(list.rate) > 0) && Number(O.rate) > 0){ list.rate = O.rate; newRate = true; }
     if (O.pal && !(Number(list.palRate) > 0) && Number(O.palRate) > 0){ list.palRate = O.palRate; newRate = true; }
+    if (newRate) A.setRates(list.rate, list.palRate);
     if (newRate) A.repriceAll(list);
     A.saveOrder(list);
     backToOrder();
