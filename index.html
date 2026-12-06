@@ -7,752 +7,201 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
-<style>
-:root{
-  color-scheme: light;
-  --bg:#EEF3F5;
-  --surface:#FFFFFF;
-  --soft:#E2EAEE;
-  --ink:#14222A;
-  --muted:#55666E;
-  --line:#CDD8DE;
-  --accent:#0D5871;
-  --accent-ink:#FFFFFF;
-  --film:rgba(104,170,201,.22);
-  --film-line:#5E9BB6;
-  --tape:#E09E17;
-  --note:#FFF3D4;
-  --note-line:#E8C46C;
-  --error:#A8321F;
-  --font:"Barlow", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-num:"Barlow Semi Condensed", "Barlow", "Segoe UI", Roboto, Arial, sans-serif;
-  box-sizing:border-box;
-  padding-top:env(safe-area-inset-top, 0px);
-  padding-bottom:env(safe-area-inset-bottom, 0px);
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    color-scheme: dark;
-    --bg:#0E1418; --surface:#162026; --soft:#1F2B33; --ink:#E4ECEF; --muted:#93A5AE; --line:#2C3B44;
-    --accent:#58B6D4; --accent-ink:#06171E; --film:rgba(110,185,215,.16); --film-line:#5A97B0; --tape:#EDB23A;
-    --note:#29230F; --note-line:#6B5520; --error:#F08A73;
-  }
-}
-:root[data-theme="dark"]{
-  color-scheme: dark;
-  --bg:#0E1418; --surface:#162026; --soft:#1F2B33; --ink:#E4ECEF; --muted:#93A5AE; --line:#2C3B44;
-  --accent:#58B6D4; --accent-ink:#06171E; --film:rgba(110,185,215,.16); --film-line:#5A97B0; --tape:#EDB23A;
-  --note:#29230F; --note-line:#6B5520; --error:#F08A73;
-}
-html{ scroll-padding-top:env(safe-area-inset-top, 0px); -webkit-text-size-adjust:100%; }
-*,*::before,*::after{ box-sizing:inherit; }
-body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); font-size:16px; line-height:1.4; }
-button{ font:inherit; }
-[hidden]{ display:none !important; }
-
-/* Header */
-.top{ max-width:1400px; margin:0 auto; padding:10px 12px 8px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.top h1{ font-family:var(--font-num); font-weight:700; font-size:24px; line-height:1.1; margin:0; }
-.top p{ margin:2px 0 0; color:var(--muted); font-size:14px; }
-.btn{ font-weight:600; border-radius:8px; padding:8px 14px; cursor:pointer; border:1px solid var(--line); background:var(--surface); color:var(--ink); white-space:nowrap; }
-.btn-primary{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
-.btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
-
-/* Layout: 1 column on phones, 2 on mid screens, 3 on wide screens */
-.layout{ max-width:1400px; margin:0 auto; padding:0 12px 12px; display:grid; gap:12px; align-items:start; }
-.col{ display:grid; gap:12px; align-content:start; min-width:0; }
-@media (min-width:640px){
-  .layout{ grid-template-columns:300px minmax(0, 1fr); }
-  .c1{ grid-row:span 2; }
-}
-@media (min-width:800px){
-  .layout{ grid-template-columns:375px minmax(0, 1fr); }
-}
-@media (min-width:640px) and (max-width:1099px){
-  .c1{ position:sticky; top:calc(env(safe-area-inset-top, 0px) + 8px); }
-}
-@media (min-width:1100px){
-  .layout{ grid-template-columns:425px minmax(0, 1fr) minmax(0, 1.2fr); align-items:stretch; }
-  .c1{ grid-row:auto; display:flex; flex-direction:column; }
-  .c1 > .summary{ flex:1 1 auto; }
-  .c2{ display:flex; flex-direction:column; }
-  .c2 > .card{ flex:1 1 auto; }
-  .c3{ display:flex; flex-direction:column; }
-  .c3 > .card:last-child{ flex:1 1 auto; }
-}
-.card{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:10px 14px; }
-.card h2{ font-family:var(--font-num); font-size:19px; font-weight:700; margin:0 0 2px; }
-
-/* Inputs */
-.inputs{ display:grid; grid-template-columns:1fr 1fr; gap:5px 10px; }
-.f{ min-width:0; margin:0; padding:0; border:0; }
-.f > label, .f > legend{ display:block; font-weight:600; font-size:14px; line-height:1.3; margin:0 0 2px; padding:0; }
-input[type=number], input[type=text], input[type=password], select, textarea{
-  width:100%; font:inherit; font-size:16px; color:var(--ink); background:var(--surface);
-  border:1px solid var(--line); border-radius:8px; padding:6px 10px; min-height:36px;
-}
-textarea{ resize:vertical; min-height:60px; }
-.custom{ grid-column:1 / -1; display:grid; grid-template-columns:1fr 1fr 1fr 1.5fr; gap:6px; }
-.mini-f{ min-width:0; }
-.mini-f span{ display:block; font-size:12px; line-height:1.25; font-weight:600; color:var(--muted); margin-bottom:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.mini-f input{ min-height:32px; padding:4px 8px; }
-.custom span{ color:var(--muted); }
-.palmic{ font-weight:600; color:var(--muted); }
-.ratebox{ grid-column:1 / -1; background:var(--note); border:1px solid var(--note-line); border-radius:10px; padding:5px 10px 6px; }
-.ratebox label{ display:block; font-weight:700; font-size:14px; margin-bottom:3px; }
-.rates{ display:grid; grid-template-columns:1fr; gap:6px 10px; }
-.rates.two{ grid-template-columns:1fr 1fr; }
-.f.wide{ grid-column:1 / -1; }
-.rates-title{ font-weight:700; font-size:14px; margin-bottom:2px; }
-.ratebox .rates label{ font-size:13px; font-weight:600; color:var(--muted); margin-bottom:1px; }
-.rates > div{ display:flex; flex-direction:column; justify-content:flex-end; min-width:0; }
-.hint{ margin:2px 0 0; font-size:13px; color:var(--muted); }
-
-.seg{ display:flex; gap:3px; padding:3px; background:var(--soft); border-radius:9px; }
-.seg label{ flex:1 1 auto; position:relative; min-width:0; }
-.seg input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; margin:0; cursor:pointer; }
-.seg span{ display:block; text-align:center; padding:5px 2px; border-radius:6px; font-weight:600; color:var(--muted); font-family:var(--font-num); font-size:16px; line-height:1.2; white-space:nowrap; }
-.seg input:checked + span{ background:var(--accent); color:var(--accent-ink); }
-.seg input:focus-visible + span{ outline:2px solid var(--accent); outline-offset:2px; }
-
-/* Price summary */
-.summary{ background:var(--ink); color:var(--bg); border-radius:12px; padding:8px 16px; }
-.sum-label{ font-size:14px; opacity:.85; }
-.sum-big{ font-family:var(--font-num); font-weight:700; font-size:36px; line-height:1.05; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
-.sum-sub{ display:flex; flex-wrap:wrap; gap:2px 18px; font-size:14px; margin-top:2px; }
-.sum-sub b{ font-family:var(--font-num); font-size:18px; font-weight:700; font-variant-numeric:tabular-nums; }
-.sum-need{ font-weight:600; color:var(--tape); margin-top:2px; }
-
-/* Bag layout diagram */
-.diagram{ margin:6px 0 4px; display:flex; flex-direction:column; align-items:center; }
-.diagram svg{ display:block; max-width:100%; height:auto; }
-.diagram figcaption:empty{ display:none; }
-.diagram figcaption{ font-size:14px; color:var(--muted); text-align:center; margin-top:2px; }
-.dg text{ font-family:var(--font-num); font-size:13px; fill:var(--ink); }
-.dg .m{ fill:var(--muted); }
-.dg .film{ fill:var(--film); stroke:var(--film-line); stroke-width:1.5; }
-.dg .fold{ stroke:var(--film-line); stroke-width:1.5; stroke-dasharray:5 4; }
-.dg .edge{ stroke:var(--film-line); stroke-width:1; }
-.dg .tape{ fill:var(--tape); }
-.dg .dim{ stroke:var(--muted); stroke-width:1; }
-
-/* Breakdown rows */
-.block + .block{ margin-top:10px; }
-.row{ display:grid; grid-template-columns:minmax(0, 1fr) auto; column-gap:14px; align-items:baseline; padding:6px 0; border-bottom:1px solid var(--line); }
-.row > div{ display:contents; }
-.row-name{ grid-column:1; grid-row:1; font-weight:600; }
-.row-how{ grid-column:1 / -1; grid-row:2; display:block; font-size:13.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
-.row-val{ grid-column:2; grid-row:1; font-family:var(--font-num); font-weight:600; font-size:18px; white-space:nowrap; font-variant-numeric:tabular-nums; text-align:right; }
-.row:last-child{ border-bottom:0; }
-.row.total{ border-bottom:0; border-top:2px solid var(--ink); margin-top:-1px; }
-.row.total .row-val{ font-size:21px; font-weight:700; }
-.row.pending .row-val{ color:var(--muted); font-weight:500; font-size:16px; }
-
-@media (max-width:639px){
-  .layout{ padding:0 10px 10px; gap:10px; }
-  .col{ gap:10px; }
-  .top h1{ font-size:21px; }
-}
-
-/* Settings dialog */
-dialog{
-  border:1px solid var(--line); border-radius:14px; padding:0;
-  width:min(580px, calc(100% - 24px));
-  max-height:calc(100% - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-  background:var(--surface); color:var(--ink);
-}
-dialog[open]{ display:flex; flex-direction:column; }
-dialog::backdrop{ background:rgba(8,16,20,.55); }
-.dlg-head{ padding:16px 18px 4px; }
-.dlg-head h2{ font-family:var(--font-num); font-size:22px; margin:0; }
-.dlg-head p{ margin:4px 0 0; color:var(--muted); font-size:14px; }
-.dlg-body{ padding:10px 18px 4px; overflow:auto; }
-.dlg-foot{ padding:12px 18px 16px; display:flex; gap:10px; flex-wrap:wrap; border-top:1px solid var(--line); }
-.dlg-foot .reset{ margin-right:auto; }
-.set-group{ border:0; padding:0; margin:0 0 18px; min-width:0; }
-.set-group legend{ font-family:var(--font-num); font-weight:700; font-size:18px; padding:0; margin-bottom:8px; }
-.set-group label{ display:block; font-weight:600; font-size:14px; margin-bottom:4px; }
-.set-group .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-.set-group .taperow{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 2fr); gap:12px; }
-.sizetbl{ width:100%; border-collapse:collapse; margin-bottom:8px; }
-.sizetbl th{ font-size:13px; font-weight:600; color:var(--muted); text-align:left; padding:0 6px 4px 0; vertical-align:bottom; }
-.sizetbl td{ padding:3px 6px 3px 0; }
-.sizetbl th:last-child, .sizetbl td:last-child{ padding-right:0; width:1%; }
-.sizetbl input{ min-height:38px; padding:6px 8px; }
-.rm{ border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:8px; min-height:38px; min-width:38px; padding:0 10px; cursor:pointer; font-weight:700; }
-.rm:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
-.err{ color:var(--error); font-weight:600; margin:0 0 10px; }
-.sync{ margin:3px 0 0; font-size:13px; font-weight:600; color:var(--accent); }
-.top-right{ display:flex; align-items:center; gap:12px; min-width:0; }
-.top-right .sync{ margin:0; text-align:right; white-space:nowrap; }
-@media (max-width:639px){ .top-right .sync{ white-space:normal; max-width:170px; font-size:12px; } }
-.sync.bad{ color:var(--error); }
-.ghnote{ margin:0 0 10px; font-size:14px; }
-
-/* Settings opened as its own page (new tab) */
-body.setup .top, body.setup .layout{ display:none; }
-.setup-page{ max-width:760px; margin:0 auto; padding:16px 12px 0; }
-.setup-page .dlg-head{ padding:0 0 12px; }
-.setup-page .dlg-head h2{ font-size:26px; }
-.setup-page .dlg-body{ padding:0; overflow:visible; display:grid; gap:12px; }
-.setup-page .set-group{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 14px 14px; margin:0; }
-.setup-page .set-group legend{ float:left; width:100%; margin-bottom:8px; }
-.setup-page .set-group legend + *{ clear:both; }
-.setup-page .dlg-foot{ position:sticky; bottom:0; background:var(--bg); margin-top:12px; padding:12px 0 calc(12px + env(safe-area-inset-bottom, 0px)); }
-.setup-status{ flex-basis:100%; margin:0 0 2px; }
-.err:empty{ display:none; }
-@media (max-width:420px){ .set-group .grid2{ grid-template-columns:1fr; } }
-a.btn{ text-decoration:none; display:inline-block; }
-.backlink{ display:inline-block; margin-top:6px; font-weight:600; color:var(--accent); }
-</style>
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-
 <header class="top">
   <div>
     <h1>Bag price calculator</h1>
-    <p>Price and weight for your order quantity</p>
+    <p>Order items, totals and grand total</p>
   </div>
   <div class="top-right">
-    <p class="sync" id="syncText" role="status" hidden></p>
+    <p class="sync" id="syncTextHome" role="status" hidden></p>
     <a class="btn" id="openSettings" href="settings.html">Settings</a>
   </div>
 </header>
-
-<main class="layout">
-  <!-- Column 1: order details and price -->
-  <div class="col c1">
-    <section class="card" aria-labelledby="orderHeading">
-      <h2 id="orderHeading" style="margin-bottom:4px">Order details</h2>
-      <div class="inputs">
-        <div class="f">
-          <label for="size">Bag size <span class="palmic">(W × D + flap, inch)</span></label>
-          <select id="size"></select>
-        </div>
-        <fieldset class="f">
-          <legend>Material</legend>
-          <div class="seg">
-            <label><input type="radio" name="material" value="pp"><span>PP/BOPP</span></label>
-            <label><input type="radio" name="material" value="ldpe"><span>LDPE</span></label>
-          </div>
-        </fieldset>
-        <div class="custom" id="customRow" hidden>
-          <label class="mini-f"><span>Width (in)</span><input id="cw" type="number" inputmode="decimal" min="0" step="any"></label>
-          <label class="mini-f"><span>Depth (in)</span><input id="cd" type="number" inputmode="decimal" min="0" step="any"></label>
-          <label class="mini-f"><span>Flap (in)</span><input id="cf" type="number" inputmode="decimal" min="0" step="any"></label>
-          <label class="mini-f"><span>Labour & profit ₹</span><input id="cl" type="number" inputmode="decimal" min="0" step="any" placeholder="25" title="Labour & profit, ₹ per 1000 bags" aria-label="Labour & profit, ₹ per 1000 bags"></label>
-        </div>
-        <fieldset class="f" id="micronField">
-          <legend>Bag micron</legend>
-          <div class="seg" id="micronSeg"></div>
-        </fieldset>
-        <fieldset class="f">
-          <legend>Pal<span class="palmic" id="palMicRow" hidden> (<span id="palMic">25</span> micron)</span></legend>
-          <div class="seg">
-            <label><input type="radio" name="pal" value="no"><span>Without</span></label>
-            <label><input type="radio" name="pal" value="yes"><span>With</span></label>
-          </div>
-        </fieldset>
-        <fieldset class="f">
-          <legend>Tape</legend>
-          <div class="seg">
-            <label><input type="radio" name="tape" value="yes"><span>With</span></label>
-            <label><input type="radio" name="tape" value="no"><span>Without</span></label>
-          </div>
-        </fieldset>
-        <div class="f">
-          <label for="qty">Quantity (pieces)</label>
-          <input id="qty" type="number" inputmode="numeric" min="1" step="1" placeholder="1000">
-        </div>
-        <fieldset class="f wide">
-          <legend>Printing</legend>
-          <div class="seg">
-            <label><input type="radio" name="print" value="0"><span>No</span></label>
-            <label><input type="radio" name="print" value="2"><span>2 color</span></label>
-            <label><input type="radio" name="print" value="4"><span>4 color</span></label>
-            <label><input type="radio" name="print" value="6"><span>6 color</span></label>
-          </div>
-        </fieldset>
-        <div class="ratebox">
-          <div class="rates-title" id="ratesTitle">Today’s rates (₹ per kg)</div>
-          <div class="rates" id="ratesRow" role="group" aria-labelledby="ratesTitle">
-            <div><label for="rate">Plastic</label>
-            <input id="rate" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter rate" aria-label="Today’s plastic rate, ₹ per kg"></div>
-            <div id="palRateWrap" hidden><label for="palRate">Pal</label>
-            <input id="palRate" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter rate" aria-label="Today’s pal rate, ₹ per kg"></div>
-          </div>
-          <p class="hint">Rates change daily, so check them before every quote.</p>
-        </div>
-      </div>
-    </section>
-
-
-    <section class="summary" aria-live="polite" aria-label="Price">
-      <div class="sum-label" id="sLabel">Price per 1000 bags</div>
-      <div class="sum-big" id="sBig">—</div>
-      <div class="sum-sub" id="sSub">
-        <span><b id="sPiece">—</b> per piece</span>
-        <span><b id="sKg">—</b> per kg</span>
-      </div>
-      <div class="sum-need" id="sNeed" hidden>Enter today’s plastic rate to see the price.</div>
-    </section>
+<main class="home">
+  <section class="card order-head" aria-label="Order">
+    <div class="oh-fields">
+      <div class="f"><label for="custName">Customer name</label><input id="custName" type="text" autocomplete="off" placeholder="Enter customer name"></div>
+    </div>
+    <div class="oh-actions">
+      <button type="button" class="btn" id="newOrder">New order</button>
+      <button type="button" class="btn btn-primary" id="addItem">+ Add item</button>
+    </div>
+  </section>
+  <div class="stale" id="staleNote" role="status" hidden>
+    <span>Settings have changed since some items were priced. Those items still use the old settings.</span>
+    <button type="button" class="btn btn-sm" id="updatePrices">Update prices</button>
   </div>
-
-  <!-- Column 2: price breakdown -->
-  <div class="col c3">
-    <section class="card" aria-labelledby="priceHeading">
-      <div class="block">
-        <h2 id="priceHeading">Price breakdown</h2>
-        <div id="priceRows"></div>
-      </div>
-    </section>
-  </div>
-
-  <!-- Column 3: bag layout and weight -->
-  <div class="col c2">
-    <section class="card" aria-labelledby="weightHeading">
-      <h2 id="weightHeading">Weight for 1000 bags</h2>
-      <figure class="diagram">
-        <div id="diagram"></div>
-        <figcaption id="diagramCap"></figcaption>
-      </figure>
-      <div id="weightRows"></div>
-    </section>
-  </div>
+  <section class="card" aria-labelledby="itemsHeading">
+    <h2 id="itemsHeading">Items</h2>
+    <p class="items-empty" id="itemsEmpty">No items yet. Click <b>+ Add item</b> to price the first bag.</p>
+    <div class="tablewrap" id="itemsWrap" hidden>
+      <table class="items">
+        <thead><tr><th>#</th><th class="l">Item</th><th>Quantity</th><th>Weight (kg)</th><th>Bag plastic</th><th>Pal plastic</th><th>Printing</th><th>Labour &amp; profit</th><th>Tape</th><th>Total</th><th><span class="vh">Actions</span></th></tr></thead>
+        <tbody id="itemsBody"></tbody>
+        <tfoot id="itemsFoot"></tfoot>
+      </table>
+    </div>
+    <div class="cards" id="itemCards"></div>
+  </section>
+  <section class="grand" id="grandBox" aria-live="polite" hidden>
+    <div><div class="sum-label">Grand total</div><div class="sum-big" id="gTotal">—</div></div>
+    <div class="gstats" id="gStats"></div>
+  </section>
 </main>
 
+<dialog id="confirmDlg" aria-labelledby="cfMsg">
+  <div class="cf-body">
+    <p id="cfMsg"></p>
+    <div class="cf-btns">
+      <button type="button" class="btn" id="cfNo">Cancel</button>
+      <button type="button" class="btn btn-primary" id="cfYes">OK</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
 <script>
 (function(){
   'use strict';
+  // Order screen: list of items, totals and grand total
+  var A = App, $ = A.$, fN = A.fN, fRs = A.fRs, r2 = A.r2;
+  var settingsStamp = A.settingsStamp, priceItem = A.priceItem, askConfirm = A.askConfirm, newId = A.newId;
+  var OL = A.loadOrder();
+  function saveList(){ A.saveOrder(OL); }
+  function findIndex(id){ return A.findIndex(OL, id); }
 
-  var DEFAULTS = {
-    flap: 1, kPP: 1705, kLDPE: 1685, microns: [29, 37, 51], palMicron: 25,
-    labourPer1000: 25, print2: 40, print4: 60, print6: 80, tapeRate: 3, tapeUnit: 'per1000', wastagePct: 0,
-    sizes: [[4,5],[4,8],[5,6],[5,8]]
-  };
-  var ODEF = { size:'4x5', w:4, d:5, material:'pp', micron:29, pal:false, palMicron:'', tape:true, rate:'', qty:1000, cflap:1, clab:25, palRate:'', print:0 };
-  var KS = 'bagcalc.settings.v1', KO = 'bagcalc.order.v1';
-
-  function lsGet(k){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } }
-  function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
-  function posNum(v, f){ var n = Number(v); return (isFinite(n) && n > 0) ? n : f; }
-  function nonNeg(v, f){ var n = Number(v); return (isFinite(n) && n >= 0) ? n : f; }
-
-  function cleanSettings(x){
-    x = x || {};
-    var d = DEFAULTS, o = {};
-    o.flap = nonNeg(x.flap, d.flap);
-    o.kPP = posNum(x.kPP, d.kPP);
-    o.kLDPE = posNum(x.kLDPE, d.kLDPE);
-    o.microns = Array.isArray(x.microns) ? x.microns.map(Number).filter(function(n){ return isFinite(n) && n > 0; }) : [];
-    if (!o.microns.length) o.microns = d.microns.slice();
-    o.palMicron = posNum(x.palMicron, d.palMicron);
-    o.labourPer1000 = nonNeg(x.labourPer1000, d.labourPer1000);
-    o.print2 = nonNeg(x.print2, d.print2);
-    o.print4 = nonNeg(x.print4, d.print4);
-    o.print6 = nonNeg(x.print6, d.print6);
-    o.tapeRate = nonNeg(x.tapeRate, d.tapeRate);
-    o.tapeUnit = ['per1000','meter','inch'].indexOf(x.tapeUnit) >= 0 ? x.tapeUnit : d.tapeUnit;
-    o.wastagePct = nonNeg(x.wastagePct, d.wastagePct);
-    o.sizes = Array.isArray(x.sizes) ? x.sizes.map(function(p){
-      if (Array.isArray(p)) return { w:Number(p[0]), d:Number(p[1]), labour: p.length > 2 ? Number(p[2]) : NaN, flap: p.length > 3 ? Number(p[3]) : NaN };
-      if (p && typeof p === 'object') return { w:Number(p.w), d:Number(p.d), labour:Number(p.labour), flap:Number(p.flap) };
-      return null;
-    }).filter(function(p){ return p && p.w > 0 && p.d > 0; }) : [];
-    if (!o.sizes.length) o.sizes = d.sizes.map(function(p){ return { w:p[0], d:p[1], labour:NaN, flap:NaN }; });
-    o.sizes.forEach(function(p){
-      if (!(isFinite(p.labour) && p.labour >= 0)) p.labour = o.labourPer1000;
-      if (!(isFinite(p.flap) && p.flap >= 0)) p.flap = o.flap;
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function actButtons(id){
+    var box = el('div', 'acts');
+    [['edit','Edit',''],['copy','Copy',''],['remove','Remove',' btn-danger']].forEach(function(b){
+      var btn = el('button', 'btn btn-sm' + b[2], b[1]); btn.type = 'button'; btn.dataset.act = b[0]; btn.dataset.id = id;
+      box.appendChild(btn);
     });
-    o.updatedAt = Number(x.updatedAt) > 0 ? Number(x.updatedAt) : 0;
-    return o;
+    return box;
   }
+  function money0(v, show){ return show ? fRs(v) : '—'; }
 
-  var S = cleanSettings(Object.assign({}, DEFAULTS, lsGet(KS) || {}));
-  var O = Object.assign({}, ODEF, lsGet(KO) || {});
-
-  // GitHub sharing: repository and token are kept on this device only
-  var KG = 'bagcalc.github.v1';
-  var G = Object.assign({ repo:'', token:'' }, lsGet(KG) || {});
-  var onPages = /\.github\.io$/i.test(location.hostname);
-  var inFrame; try { inFrame = window.self !== window.top; } catch(e){ inFrame = true; }
-  var setupMode = false;
-  function detectRepo(){
-    var m = location.hostname.match(/^([^.]+)\.github\.io$/i);
-    if (!m) return '';
-    var seg = location.pathname.split('/').filter(Boolean)[0];
-    if (!seg || /\.html?$/i.test(seg)) return m[1] + '/' + m[1] + '.github.io';
-    return m[1] + '/' + seg;
-  }
-  if (!G.repo) G.repo = detectRepo();
-  O.palMicron = S.palMicron;
-
-  // ---------- formatting ----------
-  // clean tiny computer rounding errors (e.g. 44.449999… → 44.45) before showing a number
-  function clean(n){ return Number(Number(n).toPrecision(12)); }
-  function r2(n){ return Math.round(clean(n) * 100) / 100; }
-  function fN(n, dp){ return clean(n).toLocaleString('en-IN', { maximumFractionDigits: dp == null ? 3 : dp }); }
-  function fKg(n){ return clean(n).toLocaleString('en-IN', { minimumFractionDigits:4, maximumFractionDigits:4 }) + ' kg'; }
-  function fRs(n){ return '₹' + clean(n).toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
-  function fRs3(n){ return '₹' + clean(n).toLocaleString('en-IN', { minimumFractionDigits:3, maximumFractionDigits:3 }); }
-  function key(w, d){ return w + 'x' + d; }
-
-  // ---------- labour & profit for the chosen size ----------
-  function labourFor(S, o){
-    if (o.size !== 'custom'){
-      for (var i = 0; i < S.sizes.length; i++){
-        var p = S.sizes[i];
-        if (key(p.w, p.d) === o.size) return { v:p.labour, flap:p.flap, custom:false };
-      }
-    }
-    var cf = Number(o.cflap), cl = Number(o.clab);
-    return { v: (o.clab !== '' && o.clab != null && isFinite(cl) && cl >= 0) ? cl : 25, flap: (o.cflap !== '' && o.cflap != null && isFinite(cf) && cf >= 0) ? cf : 1, custom:true };
-  }
-
-  // ---------- calculation ----------
-  function calc(S, o){
-    var W = o.w, D = o.d;
-    var K = o.material === 'ldpe' ? S.kLDPE : S.kPP;
-    var lab = labourFor(S, o);
-    var flap = lab.flap;
-    var roll = 2 * D + flap;
-    var bagKg = W * roll * o.micron / K;
-    var pm = Number(o.palMicron) > 0 ? Number(o.palMicron) : S.palMicron;
-    var palKg = o.pal ? W * D * pm / K : 0;
-    var netKg = bagKg + palKg;
-    var wf = 1 + S.wastagePct / 100;
-    var usedKg = netKg * wf, bagUsed = bagKg * wf, palUsed = palKg * wf;
-    var rate = Number(o.rate);
-    var hasRate = o.rate !== '' && o.rate != null && isFinite(rate) && rate > 0;
-    var palRate = Number(o.palRate);
-    var hasPalRate = !o.pal || (o.palRate !== '' && o.palRate != null && isFinite(palRate) && palRate > 0);
-    var bagCost = hasRate ? bagUsed * rate : 0;               // bag film × plastic rate
-    var palCost = (o.pal && hasPalRate) ? palUsed * palRate : 0;  // pal × pal rate
-    var plastic = bagCost + palCost;
-    var labour = lab.v;   // per 1000 bags
-    var tapeIn = o.tape ? 1000 * W : 0;
-    var tapeM = tapeIn * 0.0254;
-    var tape = 0;
-    if (o.tape){
-      if (S.tapeUnit === 'inch') tape = tapeIn * S.tapeRate;
-      else if (S.tapeUnit === 'meter') tape = tapeM * S.tapeRate;
-      else tape = W * S.tapeRate;
-    }
-    var colors = Number(o.print);
-    var printRate = colors === 2 ? S.print2 : colors === 4 ? S.print4 : colors === 6 ? S.print6 : 0;
-    var printing = bagKg * printRate;   // printing on the bag film, per 1000 bags
-    var total = plastic + printing + labour + tape;
-    return {
-      W:W, D:D, K:K, pm:pm, flap:flap, roll:roll, bagKg:bagKg, palKg:palKg, netKg:netKg, usedKg:usedKg,
-      rate:rate, hasRate:hasRate, palRate:palRate, hasPalRate:hasPalRate, ready: hasRate && hasPalRate,
-      bagUsed:bagUsed, palUsed:palUsed, bagCost:bagCost, palCost:palCost, plastic:plastic, labour:labour, labourCustom:lab.custom, labRate: lab.v,
-      tapeIn:tapeIn, tapeM:tapeM, tape:tape, colors: printRate > 0 || [2, 4, 6].indexOf(colors) >= 0 ? colors : 0, printRate:printRate, printing:printing, total:total,
-      perPiece: total / 1000, perKg: netKg > 0 ? total / netKg : 0
-    };
-  }
-
-  // ---------- DOM helpers ----------
-  function $(id){ return document.getElementById(id); }
-  function row(name, how, val, cls){
-    var r = document.createElement('div'); r.className = 'row' + (cls ? ' ' + cls : '');
-    var m = document.createElement('div');
-    var n = document.createElement('span'); n.className = 'row-name'; n.textContent = name; m.appendChild(n);
-    if (how){ var h = document.createElement('span'); h.className = 'row-how'; h.textContent = how; m.appendChild(h); }
-    var v = document.createElement('span'); v.className = 'row-val'; v.textContent = val;
-    r.appendChild(m); r.appendChild(v);
-    return r;
-  }
-  function fill(el, rows){ el.textContent = ''; rows.forEach(function(r){ el.appendChild(r); }); }
-
-  // ---------- controls ----------
-  function buildSizeSelect(){
-    var sel = $('size'); sel.textContent = '';
-    S.sizes.forEach(function(p){
-      var op = document.createElement('option');
-      op.value = key(p.w, p.d);
-      op.textContent = fN(p.w) + ' × ' + fN(p.d) + ' + ' + fN(p.flap);
-      sel.appendChild(op);
+  function renderHome(){
+    var items = OL.items, n = items.length;
+    $('itemsEmpty').hidden = n > 0;
+    $('itemsWrap').hidden = n === 0;
+    $('grandBox').hidden = n === 0;
+    var stamp = settingsStamp();
+    $('staleNote').hidden = !items.some(function(it){ return it.stamp !== stamp; });
+    var T = { qty:0, kg:0, usedKg:0, tapeM:0, bag:0, pal:0, print:0, lab:0, tape:0, total:0 };
+    var body = $('itemsBody'), cards = $('itemCards');
+    body.textContent = ''; cards.textContent = '';
+    items.forEach(function(it, i){
+      var r = it.res, a = r.a;
+      T.qty += r.qty; T.kg += r.kg; T.usedKg += r.usedKg; T.tapeM += r.tapeM;
+      ['bag','pal','print','lab','tape','total'].forEach(function(k){ T[k] += a[k]; });
+      // table row (laptop)
+      var tr = el('tr');
+      tr.appendChild(el('td', '', String(i + 1)));
+      var tdI = el('td', 'l'); tdI.appendChild(el('b', '', r.label)); tdI.appendChild(el('span', 'sub', r.desc)); tdI.appendChild(el('span', 'sub', r.rates));
+      tr.appendChild(tdI);
+      tr.appendChild(el('td', '', r.qty.toLocaleString('en-IN')));
+      tr.appendChild(el('td', '', fN(r.kg, 4)));
+      tr.appendChild(el('td', '', fRs(a.bag)));
+      tr.appendChild(el('td', '', money0(a.pal, it.inputs.pal)));
+      tr.appendChild(el('td', '', money0(a.print, Number(it.inputs.print) > 0)));
+      tr.appendChild(el('td', '', fRs(a.lab)));
+      tr.appendChild(el('td', '', money0(a.tape, it.inputs.tape)));
+      tr.appendChild(el('td', 'tot', fRs(a.total)));
+      var tdA = el('td'); tdA.appendChild(actButtons(it.id)); tr.appendChild(tdA);
+      body.appendChild(tr);
+      // card (phone)
+      var cd = el('div', 'icard');
+      var top = el('div', 'icard-top'); top.appendChild(el('b', '', (i + 1) + '. ' + r.label)); top.appendChild(el('span', 'icard-total', fRs(a.total)));
+      cd.appendChild(top);
+      cd.appendChild(el('div', 'sub', r.desc + ' · ' + r.rates));
+      var lines = el('div', 'icard-lines');
+      [['Quantity', r.qty.toLocaleString('en-IN') + ' pcs'], ['Weight', fN(r.kg, 4) + ' kg'], ['Bag plastic', fRs(a.bag)]]
+        .concat(it.inputs.pal ? [['Pal plastic', fRs(a.pal)]] : [])
+        .concat(Number(it.inputs.print) > 0 ? [['Printing', fRs(a.print)]] : [])
+        .concat([['Labour & profit', fRs(a.lab)]])
+        .concat(it.inputs.tape ? [['Tape', fRs(a.tape)]] : [])
+        .forEach(function(p){ lines.appendChild(el('span', '', p[0])); lines.appendChild(el('span', '', p[1])); });
+      cd.appendChild(lines);
+      cd.appendChild(actButtons(it.id));
+      cards.appendChild(cd);
     });
-    var c = document.createElement('option'); c.value = 'custom'; c.textContent = 'Custom size'; sel.appendChild(c);
-    var keys = S.sizes.map(function(p){ return key(p.w, p.d); });
-    if (O.size !== 'custom' && keys.indexOf(O.size) < 0){ O.size = keys[0]; O.w = S.sizes[0].w; O.d = S.sizes[0].d; }
-    sel.value = O.size;
+    T.total = r2(T.total);
+    // totals row
+    var foot = $('itemsFoot'); foot.textContent = '';
+    if (n){
+      var ft = el('tr');
+      ft.appendChild(el('td', '', ''));
+      ft.appendChild(el('td', 'l', 'Total (' + n + (n === 1 ? ' item)' : ' items)')));
+      ft.appendChild(el('td', '', T.qty.toLocaleString('en-IN')));
+      ft.appendChild(el('td', '', fN(T.kg, 4)));
+      ['bag','pal','print','lab','tape'].forEach(function(k){ ft.appendChild(el('td', '', fRs(r2(T[k])))); });
+      ft.appendChild(el('td', '', fRs(T.total)));
+      ft.appendChild(el('td', '', ''));
+      foot.appendChild(ft);
+      var tc = el('div', 'icard totals');
+      var tt = el('div', 'icard-top'); tt.appendChild(el('b', '', 'Total (' + n + (n === 1 ? ' item)' : ' items)'))); tt.appendChild(el('span', 'icard-total', fRs(T.total)));
+      tc.appendChild(tt);
+      var tl = el('div', 'icard-lines');
+      [['Quantity', T.qty.toLocaleString('en-IN') + ' pcs'], ['Weight', fN(T.kg, 4) + ' kg'], ['Bag plastic', fRs(r2(T.bag))], ['Pal plastic', fRs(r2(T.pal))], ['Printing', fRs(r2(T.print))], ['Labour & profit', fRs(r2(T.lab))], ['Tape', fRs(r2(T.tape))]]
+        .forEach(function(p){ tl.appendChild(el('span', '', p[0])); tl.appendChild(el('span', '', p[1])); });
+      tc.appendChild(tl);
+      cards.appendChild(tc);
+    }
+    // grand total
+    $('gTotal').textContent = fRs(T.total);
+    var gs = $('gStats'); gs.textContent = '';
+    [[n + (n === 1 ? ' item' : ' items'), ''], [T.qty.toLocaleString('en-IN'), ' pieces'], [fN(T.kg, 4) + ' kg', ' total weight'],
+     [fN(T.usedKg, 4) + ' kg', ' plastic needed (with wastage)'], [fN(T.tapeM, 1) + ' m', ' tape needed'], [T.kg > 0 ? fRs(T.total / T.kg) : '—', ' average per kg']]
+      .forEach(function(p){ var sp = el('span'); sp.appendChild(el('b', '', p[0])); sp.appendChild(document.createTextNode(p[1])); gs.appendChild(sp); });
   }
-  function buildMicronSeg(){
-    var seg = $('micronSeg'); seg.textContent = '';
-    if (S.microns.indexOf(Number(O.micron)) < 0) O.micron = S.microns[0];
-    S.microns.forEach(function(m){
-      var l = document.createElement('label');
-      var i = document.createElement('input'); i.type = 'radio'; i.name = 'micron'; i.value = String(m);
-      if (Number(O.micron) === m) i.checked = true;
-      var s = document.createElement('span'); s.textContent = fN(m);
-      l.appendChild(i); l.appendChild(s); seg.appendChild(l);
+
+  $('addItem').addEventListener('click', function(){ location.href = 'item.html'; });
+  function onAction(e){
+    var b = e.target.closest('button[data-act]'); if (!b) return;
+    var id = b.dataset.id, i = findIndex(id); if (i < 0) return;
+    if (b.dataset.act === 'edit') location.href = 'item.html?id=' + encodeURIComponent(id);
+    else if (b.dataset.act === 'copy'){
+      var src = OL.items[i];
+      OL.items.splice(i + 1, 0, { id: newId(), inputs: JSON.parse(JSON.stringify(src.inputs)), res: JSON.parse(JSON.stringify(src.res)), stamp: src.stamp });
+      saveList(); renderHome();
+    } else if (b.dataset.act === 'remove'){
+      askConfirm('Remove item ' + (i + 1) + ' (' + OL.items[i].res.label + ', ' + fRs(OL.items[i].res.a.total) + ')?', 'Remove', true, 'Keep item').then(function(ok){
+        if (ok){ OL.items.splice(i, 1); saveList(); renderHome(); }
+      });
+    }
+  }
+  $('itemsBody').addEventListener('click', onAction);
+  $('itemCards').addEventListener('click', onAction);
+  $('newOrder').addEventListener('click', function(){
+    var n = OL.items.length;
+    var msg = n ? 'Start a new order? This removes all ' + n + (n === 1 ? ' item' : ' items') + ' and the customer name.' : 'Start a new order? This clears the customer name.';
+    askConfirm(msg, 'Start new order', true, 'Keep this order').then(function(ok){
+      if (!ok) return;
+      OL = { customer:'', items:[] }; saveList(); $('custName').value = ''; renderHome();
     });
-    $('micronField').style.gridColumn = S.microns.length > 3 ? '1 / -1' : '';
-  }
-  function setRadio(name, value){
-    var els = document.querySelectorAll('input[name="' + name + '"]');
-    for (var i = 0; i < els.length; i++) els[i].checked = (els[i].value === value);
-  }
-  function syncInputs(){
-    buildSizeSelect();
-    buildMicronSeg();
-    $('customRow').hidden = O.size !== 'custom';
-    $('cf').value = O.cflap;
-    $('cl').value = O.clab;
-    $('cf').placeholder = '1';
-    if (O.size === 'custom'){ $('cw').value = O.w || ''; $('cd').value = O.d || ''; }
-    setRadio('material', O.material === 'ldpe' ? 'ldpe' : 'pp');
-    setRadio('pal', O.pal ? 'yes' : 'no');
-    setRadio('tape', O.tape ? 'yes' : 'no');
-    setRadio('print', String([2, 4, 6].indexOf(Number(O.print)) >= 0 ? Number(O.print) : 0));
-    $('palMicRow').hidden = !O.pal;
-    $('palMic').textContent = fN(S.palMicron);
-    $('rate').value = O.rate;
-    $('palRate').value = O.palRate;
-    showPalRate();
-    $('qty').value = O.qty;
-  }
-
-  // ---------- diagram: one bag cut from the roll ----------
-  function diagram(W, D, flap, tapeOn){
-    var R = 2 * D + flap;
-    var s = Math.min(100 / W, 118 / R);
-    var bw = W * s, bh = R * s;
-    var x0 = 4, y0 = 8;
-    var fH = flap * s, dH = D * s;
-    var vbW = x0 + bw + 196, vbH = y0 + bh + 38;
-    var lx = x0 + bw + 10;
-    var yFlapMid = y0 + fH / 2;
-    var yBackMid = y0 + fH + dH / 2;
-    var yFrontMid = y0 + fH + dH + dH / 2;
-    var flapLabelY = Math.min(yFlapMid, yBackMid - 16);
-    var svg = '';
-    svg += '<svg class="dg" width="' + vbW.toFixed(0) + '" height="' + vbH.toFixed(0) + '" viewBox="0 0 ' + vbW.toFixed(1) + ' ' + vbH.toFixed(1) + '" role="img" aria-label="One bag cut from the roll: ' + fN(W) + ' inch wide, roll width ' + fN(R) + ' inch made of ' + fN(D) + ' plus ' + fN(D) + ' plus ' + fN(flap) + ' inch flap">';
-    svg += '<rect class="film" x="' + x0 + '" y="' + y0 + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="2"/>';
-    if (flap > 0) svg += '<line class="edge" x1="' + x0 + '" y1="' + (y0 + fH).toFixed(1) + '" x2="' + (x0 + bw).toFixed(1) + '" y2="' + (y0 + fH).toFixed(1) + '"/>';
-    if (tapeOn && flap > 0){
-      var th = Math.max(3, Math.min(fH * 0.55, 12));
-      svg += '<rect class="tape" x="' + (x0 + 4).toFixed(1) + '" y="' + (y0 + (fH - th) / 2).toFixed(1) + '" width="' + Math.max(0, bw - 8).toFixed(1) + '" height="' + th.toFixed(1) + '" rx="1.5"/>';
-    }
-    svg += '<line class="fold" x1="' + x0 + '" y1="' + (y0 + fH + dH).toFixed(1) + '" x2="' + (x0 + bw).toFixed(1) + '" y2="' + (y0 + fH + dH).toFixed(1) + '"/>';
-    if (flap > 0) svg += '<text x="' + lx.toFixed(1) + '" y="' + (flapLabelY + 4).toFixed(1) + '">' + fN(flap) + ' in flap' + (tapeOn ? ' + tape' : '') + '</text>';
-    svg += '<text x="' + lx.toFixed(1) + '" y="' + (yBackMid + 4).toFixed(1) + '">' + fN(D) + ' in</text>';
-    svg += '<text class="m" x="' + lx.toFixed(1) + '" y="' + (y0 + fH + dH + 4).toFixed(1) + '">fold</text>';
-    svg += '<text x="' + lx.toFixed(1) + '" y="' + (yFrontMid + 4).toFixed(1) + '">' + fN(D) + ' in</text>';
-    var yd = y0 + bh + 10;
-    svg += '<line class="dim" x1="' + x0 + '" y1="' + yd.toFixed(1) + '" x2="' + (x0 + bw).toFixed(1) + '" y2="' + yd.toFixed(1) + '"/>';
-    svg += '<line class="dim" x1="' + x0 + '" y1="' + (yd - 4).toFixed(1) + '" x2="' + x0 + '" y2="' + (yd + 4).toFixed(1) + '"/>';
-    svg += '<line class="dim" x1="' + (x0 + bw).toFixed(1) + '" y1="' + (yd - 4).toFixed(1) + '" x2="' + (x0 + bw).toFixed(1) + '" y2="' + (yd + 4).toFixed(1) + '"/>';
-    svg += '<text x="' + (x0 + bw / 2).toFixed(1) + '" y="' + (yd + 19).toFixed(1) + '" text-anchor="middle">' + fN(W) + ' in cut</text>';
-    // roll width bracket on the right
-    var bx = lx + 112, yt = y0, yb = y0 + bh, ym = (yt + yb) / 2;
-    svg += '<line class="dim" x1="' + bx.toFixed(1) + '" y1="' + yt.toFixed(1) + '" x2="' + bx.toFixed(1) + '" y2="' + yb.toFixed(1) + '"/>';
-    svg += '<line class="dim" x1="' + (bx - 4).toFixed(1) + '" y1="' + yt.toFixed(1) + '" x2="' + (bx + 4).toFixed(1) + '" y2="' + yt.toFixed(1) + '"/>';
-    svg += '<line class="dim" x1="' + (bx - 4).toFixed(1) + '" y1="' + yb.toFixed(1) + '" x2="' + (bx + 4).toFixed(1) + '" y2="' + yb.toFixed(1) + '"/>';
-    svg += '<text x="' + (bx + 8).toFixed(1) + '" y="' + (ym - 2).toFixed(1) + '" style="font-weight:700">' + fN(R) + ' in</text>';
-    svg += '<text class="m" x="' + (bx + 8).toFixed(1) + '" y="' + (ym + 13).toFixed(1) + '">roll width</text>';
-    svg += '</svg>';
-    return svg;
-  }
-
-  // ---------- render ----------
-  function render(){
-    var valid = O.w > 0 && O.d > 0 && O.micron > 0;
-    if (!valid){
-      $('diagram').textContent = '';
-      $('diagramCap').textContent = 'Enter the bag width and depth.';
-      $('sLabel').textContent = 'Price';
-      $('sBig').textContent = '—'; $('sSub').hidden = true;
-      $('sNeed').hidden = false; $('sNeed').textContent = 'Enter the bag width and depth.';
-      fill($('weightRows'), []); fill($('priceRows'), []);
-      return;
-    }
-    var c = calc(S, O);
-    var Kname = O.material === 'ldpe' ? 'LDPE' : 'PP / BOPP';
-
-    // price summary
-    // price box: total for the entered quantity (or per 1000 when no quantity is given)
-    var qn = Math.floor(Number(O.qty));
-    var useQ = qn > 0;
-    $('sLabel').textContent = 'Price for ' + (useQ ? qn : 1000).toLocaleString('en-IN') + ' bags';
-    // each price line is rounded to the paisa; the total is the sum of those lines
-    var fq = (useQ ? qn : 1000) / 1000;
-    var amt = { bag: r2(c.bagCost * fq), pal: r2(c.palCost * fq), lab: r2(c.labour * fq), tape: r2(c.tape * fq), print: r2(c.printing * fq) };
-    amt.total = r2(amt.bag + amt.pal + amt.print + amt.lab + amt.tape);
-    if (c.ready){
-      $('sBig').textContent = fRs(amt.total);
-      $('sPiece').textContent = fRs3(amt.total / (useQ ? qn : 1000));
-      $('sKg').textContent = fRs(c.netKg > 0 ? amt.total / (c.netKg * fq) : 0);
-      $('sSub').hidden = false; $('sNeed').hidden = true;
-    } else {
-      $('sBig').textContent = '—';
-      $('sSub').hidden = true; $('sNeed').hidden = false;
-      $('sNeed').textContent = !c.hasRate ? 'Enter today’s plastic rate to see the price.' : 'Enter today’s pal rate to see the price.';
-    }
-
-    // diagram
-    $('diagram').innerHTML = diagram(c.W, c.D, c.flap, O.tape);
-    $('diagramCap').textContent = '';
-
-    // everything below is for the entered quantity (1000 bags when it is empty)
-    var qq = Math.floor(Number(O.qty)); if (!(qq > 0)) qq = 1000;
-    var f = qq / 1000, qLabel = qq.toLocaleString('en-IN');
-    var one = qq === 1000, xf = one ? '' : ' × ' + fN(f, 3);
-    $('weightHeading').textContent = 'Weight for ' + qLabel + ' bags';
-    $('priceHeading').textContent = 'Price breakdown';
-
-    // weight
-    var w = [];
-    w.push(row('Roll width', fN(c.D) + ' + ' + fN(c.D) + ' + ' + fN(c.flap) + ' flap', fN(c.roll) + ' in'));
-    w.push(row('Bag film (' + fN(O.micron) + ' micron)', fN(c.W) + ' × ' + fN(c.roll) + ' × ' + fN(O.micron) + ' ÷ ' + fN(c.K) + ' (' + Kname + ')' + (one ? '' : ' = ' + fKg(c.bagKg) + ' per 1000' + xf), fKg(c.bagKg * f)));
-    if (O.pal) w.push(row('Pal (' + fN(c.pm) + ' micron)', fN(c.W) + ' × ' + fN(c.D) + ' × ' + fN(c.pm) + ' ÷ ' + fN(c.K) + (one ? '' : ' = ' + fKg(c.palKg) + ' per 1000' + xf), fKg(c.palKg * f)));
-    var totHow = O.pal ? 'Bag film + pal' : '';
-    if (S.wastagePct > 0) totHow += (totHow ? '. ' : '') + 'Plastic needed with ' + fN(S.wastagePct, 2) + '% wastage: ' + fKg(c.usedKg * f);
-    w.push(row('Total weight', totHow, fKg(c.netKg * f), 'total'));
-    if (O.tape) w.push(row('Tape needed', qLabel + ' bags × ' + fN(c.W) + ' in = ' + fN(c.tapeIn * f, 0) + ' in', fN(c.tapeM * f, 1) + ' m'));
-    fill($('weightRows'), w);
-
-    // price
-    var p = [];
-    var wtxt = S.wastagePct > 0 ? ' + ' + fN(S.wastagePct, 2) + '% wastage = ' : '';
-    var bagHow = fKg(c.bagKg * f) + (wtxt ? wtxt + fKg(c.bagUsed * f) : '') + ' × ' + (c.hasRate ? fRs(c.rate) : 'today’s plastic rate');
-    if (c.hasRate) p.push(row('Bag plastic', bagHow, fRs(amt.bag)));
-    else p.push(row('Bag plastic', bagHow, 'Enter rate', 'pending'));
-    if (O.pal){
-      var palHow = fKg(c.palKg * f) + (wtxt ? wtxt + fKg(c.palUsed * f) : '') + ' × ' + (c.hasPalRate ? fRs(c.palRate) : 'today’s pal rate');
-      if (c.hasPalRate) p.push(row('Pal plastic', palHow, fRs(amt.pal)));
-      else p.push(row('Pal plastic', palHow, 'Enter rate', 'pending'));
-    }
-    if (c.colors) p.push(row('Printing (' + c.colors + ' color)', 'Bag film ' + fKg(c.bagKg * f) + ' × ' + fRs(c.printRate) + ' per kg', fRs(amt.print)));
-    var labWho = c.labourCustom ? 'Custom size rate: ' : 'Rate for ' + fN(c.W) + ' × ' + fN(c.D) + ' size: ';
-    p.push(row('Labour & profit', labWho + fRs(c.labRate) + ' per 1000' + xf, fRs(amt.lab)));
-    if (O.tape){
-      var tHow;
-      if (S.tapeUnit === 'per1000') tHow = fN(c.W) + ' in × ' + fRs(S.tapeRate) + ' per inch' + (one ? '' : ' = ' + fRs(c.tape) + ' per 1000' + xf);
-      else if (S.tapeUnit === 'meter') tHow = fN(c.tapeM * f, 1) + ' m × ' + fRs(S.tapeRate) + ' per m';
-      else tHow = fN(c.tapeIn * f, 0) + ' in × ' + fRs(S.tapeRate) + ' per inch';
-      p.push(row('Tape', tHow, fRs(amt.tape)));
-    }
-    if (c.ready) p.push(row('Total for ' + qLabel + ' bags', '', fRs(amt.total), 'total'));
-    else p.push(row('Total for ' + qLabel + ' bags', 'Needs today’s rates', 'Enter rate', 'total pending'));
-    fill($('priceRows'), p);
-  }
-
-  function saveOrder(){ lsSet(KO, O); }
-
-  // scrolling with the mouse wheel over a number box must not change the number
-  document.addEventListener('wheel', function(e){ var t = e.target; if (t && t.type === 'number' && t === document.activeElement) t.blur(); }, { passive:true });
-
-  // ---------- events ----------
-  $('size').addEventListener('change', function(e){
-    var v = e.target.value;
-    O.size = v;
-    if (v === 'custom'){
-      $('customRow').hidden = false;
-      $('cw').value = O.w || ''; $('cd').value = O.d || '';
-    } else {
-      $('customRow').hidden = true;
-      var parts = v.split('x'); O.w = Number(parts[0]); O.d = Number(parts[1]);
-    }
-    saveOrder(); render();
   });
-  $('cw').addEventListener('input', function(e){ O.w = Number(e.target.value) || 0; saveOrder(); render(); });
-  $('cd').addEventListener('input', function(e){ O.d = Number(e.target.value) || 0; saveOrder(); render(); });
-  $('cf').addEventListener('input', function(e){ O.cflap = e.target.value; saveOrder(); render(); });
-  $('cl').addEventListener('input', function(e){ O.clab = e.target.value; saveOrder(); render(); });
-  document.addEventListener('change', function(e){
-    var t = e.target;
-    if (!t || t.type !== 'radio') return;
-    if (t.name === 'material') O.material = t.value;
-    else if (t.name === 'micron') O.micron = Number(t.value);
-    else if (t.name === 'pal'){
-      O.pal = t.value === 'yes';
-      if (O.pal){ O.palMicron = S.palMicron; }
-      $('palMicRow').hidden = !O.pal;
-      showPalRate();
-    }
-    else if (t.name === 'tape') O.tape = t.value === 'yes';
-    else if (t.name === 'print') O.print = Number(t.value);
-    else return;
-    saveOrder(); render();
+  $('updatePrices').addEventListener('click', function(){
+    var stamp = settingsStamp();
+    OL.items.forEach(function(it){ it.res = priceItem(it.inputs); it.stamp = stamp; });
+    saveList(); renderHome();
   });
-  $('rate').addEventListener('input', function(e){ O.rate = e.target.value; saveOrder(); render(); });
-  $('palRate').addEventListener('input', function(e){ O.palRate = e.target.value; saveOrder(); render(); });
-  function showPalRate(){ $('palRateWrap').hidden = !O.pal; $('ratesRow').classList.toggle('two', !!O.pal); }
-  $('qty').addEventListener('input', function(e){ O.qty = e.target.value; saveOrder(); render(); });
+  $('custName').addEventListener('input', function(e){ OL.customer = e.target.value; saveList(); });
 
-  // ---------- shared settings on GitHub ----------
-  function setSync(text, bad){
-    var el = setupMode ? $('setupStatus') : $('syncText');
-    el.textContent = text || '';
-    el.hidden = !text;
-    el.classList.toggle('bad', !!bad);
-  }
-  function when(t){
-    try { return new Date(t).toLocaleString('en-IN', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }); } catch(e){ return ''; }
-  }
-  function b64(str){
-    var bytes = new TextEncoder().encode(str), bin = '';
-    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    return btoa(bin);
-  }
-  function pushShared(){
-    var api = 'https://api.github.com/repos/' + G.repo + '/contents/settings.json';
-    var headers = { 'Authorization':'Bearer ' + G.token, 'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28' };
-    return fetch(api, { headers: headers, cache:'no-store' })
-      .then(function(r){ if (r.status === 404) return null; if (!r.ok) throw r; return r.json(); })
-      .then(function(cur){
-        var body = { message:'Update calculator settings', content: b64(JSON.stringify(S, null, 2)) };
-        if (cur && cur.sha) body.sha = cur.sha;
-        return fetch(api, { method:'PUT', headers: headers, body: JSON.stringify(body) });
-      })
-      .then(function(r){ if (!r.ok) throw r; return true; });
-  }
-  function pushError(e){
-    var st = e && e.status;
-    if (st === 401) return 'GitHub token is wrong or expired. Saved on this device only.';
-    if (st === 403 || st === 404) return 'This token can’t save to ' + G.repo + '. Check the repository name and the token’s Contents permission. Saved on this device only.';
-    if (st === 409 || st === 422) return 'GitHub didn’t accept the save. Please try saving again. Saved on this device only for now.';
-    return 'Couldn’t reach GitHub. Saved on this device only.';
-  }
-  function loadShared(){
-    if (!onPages) return Promise.resolve();
-    setSync('Loading shared settings…', false);
-    return fetch('settings.json?t=' + Date.now(), { cache:'no-store' })
-      .then(function(r){ if (r.status === 404) return null; if (!r.ok) throw r; return r.json(); })
-      .then(function(remote){
-        if (!remote){ setSync('No shared settings on GitHub yet. This device’s settings are used.', false); return; }
-        var rT = Number(remote.updatedAt) || 0, lT = Number(S.updatedAt) || 0;
-        if (rT >= lT){
-          S = cleanSettings(remote);
-          lsSet(KS, S);
-          applySettings();
-        }
-        var t = Math.max(rT, lT);
-        setSync('Using shared settings from GitHub' + (t ? ' (updated ' + when(t) + ')' : ''), false);
-      })
-      .catch(function(){ setSync('Couldn’t load shared settings from GitHub. This device’s settings are used.', true); });
-  }
+  $('custName').value = OL.customer || '';
+  renderHome();
+  A.loadShared(renderHome);
 
-  function applySettings(){
-    O.palMicron = S.palMicron;
-    syncInputs(); saveOrder(); render();
-  }
-
-  syncInputs();
-  render();
-  loadShared();
-
-  // When settings are saved on the Settings page, update this calculator straight away
+  // keep this screen up to date when settings or the order change in another tab
   window.addEventListener('storage', function(e){
-    if (e.key === KS){
-      S = cleanSettings(Object.assign({}, DEFAULTS, lsGet(KS) || {}));
-      applySettings();
-    } else if (e.key === KG){
-      G = Object.assign({ repo:'', token:'' }, lsGet(KG) || {});
-    }
+    if (e.key === A.KS){ A.reloadSettings(); renderHome(); }
+    else if (e.key === A.KL){ OL = A.loadOrder(); $('custName').value = OL.customer || ''; renderHome(); }
   });
+  // coming back with the browser's Back button: show the latest order
+  window.addEventListener('pageshow', function(e){ if (e.persisted){ OL = A.loadOrder(); $('custName').value = OL.customer || ''; renderHome(); } });
 })();
 </script>
 </body>

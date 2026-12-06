@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Add item – Bag price calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1 id="itemTitle">Add item</h1>
+    <p id="itemSub">Price and weight for your order quantity</p>
+  </div>
+  <div class="top-right">
+    <p class="sync" id="syncText" role="status" hidden></p>
+    <button type="button" class="btn" id="cancelItem">Cancel</button>
+    <button type="button" class="btn btn-primary" id="saveItem">Save item</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- Column 1: order details and price -->
+  <div class="col c1">
+    <section class="card" aria-labelledby="orderHeading">
+      <h2 id="orderHeading" style="margin-bottom:4px">Order details</h2>
+      <div class="inputs">
+        <div class="f">
+          <label for="size">Bag size <span class="palmic"><span class="long">(W × D + flap, inch)</span><span class="short">(W×D+flap, in)</span></span></label>
+          <select id="size"></select>
+        </div>
+        <fieldset class="f">
+          <legend>Material</legend>
+          <div class="seg">
+            <label><input type="radio" name="material" value="pp"><span>PP/BOPP</span></label>
+            <label><input type="radio" name="material" value="ldpe"><span>LDPE</span></label>
+          </div>
+        </fieldset>
+        <div class="custom" id="customRow" hidden>
+          <label class="mini-f"><span>Width (in)</span><input id="cw" type="number" inputmode="decimal" min="0" step="any"></label>
+          <label class="mini-f"><span>Depth (in)</span><input id="cd" type="number" inputmode="decimal" min="0" step="any"></label>
+          <label class="mini-f"><span>Flap (in)</span><input id="cf" type="number" inputmode="decimal" min="0" step="any"></label>
+          <label class="mini-f"><span>Labour & profit ₹</span><input id="cl" type="number" inputmode="decimal" min="0" step="any" placeholder="25" title="Labour & profit, ₹ per 1000 bags" aria-label="Labour & profit, ₹ per 1000 bags"></label>
+        </div>
+        <fieldset class="f" id="micronField">
+          <legend>Bag micron</legend>
+          <div class="seg" id="micronSeg"></div>
+        </fieldset>
+        <fieldset class="f">
+          <legend>Pal<span class="palmic" id="palMicRow" hidden> (<span id="palMic">25</span> micron)</span></legend>
+          <div class="seg">
+            <label><input type="radio" name="pal" value="no"><span>Without</span></label>
+            <label><input type="radio" name="pal" value="yes"><span>With</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="f">
+          <legend>Tape</legend>
+          <div class="seg">
+            <label><input type="radio" name="tape" value="yes"><span>With</span></label>
+            <label><input type="radio" name="tape" value="no"><span>Without</span></label>
+          </div>
+        </fieldset>
+        <div class="f">
+          <label for="qty">Quantity (pieces)</label>
+          <input id="qty" type="number" inputmode="numeric" min="1" step="1" placeholder="1000">
+        </div>
+        <fieldset class="f wide">
+          <legend>Printing</legend>
+          <div class="seg">
+            <label><input type="radio" name="print" value="0"><span>No</span></label>
+            <label><input type="radio" name="print" value="2"><span>2 color</span></label>
+            <label><input type="radio" name="print" value="4"><span>4 color</span></label>
+            <label><input type="radio" name="print" value="6"><span>6 color</span></label>
+          </div>
+        </fieldset>
+        <div class="ratebox">
+          <div class="rates-title" id="ratesTitle">Today’s rates (₹ per kg)</div>
+          <div class="rates" id="ratesRow" role="group" aria-labelledby="ratesTitle">
+            <div><label for="rate">Plastic</label>
+            <input id="rate" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter rate" aria-label="Today’s plastic rate, ₹ per kg"></div>
+            <div id="palRateWrap" hidden><label for="palRate">Pal</label>
+            <input id="palRate" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter rate" aria-label="Today’s pal rate, ₹ per kg"></div>
+          </div>
+          <p class="hint">Rates change daily, so check them before every quote.</p>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="summary" aria-live="polite" aria-label="Price">
+      <div class="sum-label" id="sLabel">Price per 1000 bags</div>
+      <div class="sum-big" id="sBig">—</div>
+      <div class="sum-sub" id="sSub">
+        <span><b id="sPiece">—</b> per piece</span>
+        <span><b id="sKg">—</b> per kg</span>
+      </div>
+      <div class="sum-need" id="sNeed" hidden>Enter today’s plastic rate to see the price.</div>
+    </section>
+  </div>
+
+  <!-- Column 2: price breakdown -->
+  <div class="col c3">
+    <section class="card" aria-labelledby="priceHeading">
+      <div class="block">
+        <h2 id="priceHeading">Price breakdown</h2>
+        <div id="priceRows"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Column 3: bag layout and weight -->
+  <div class="col c2">
+    <section class="card" aria-labelledby="weightHeading">
+      <h2 id="weightHeading">Weight for 1000 bags</h2>
+      <figure class="diagram">
+        <div id="diagram"></div>
+        <figcaption id="diagramCap"></figcaption>
+      </figure>
+      <div id="weightRows"></div>
+    </section>
+  </div>
+</main>
+
+<dialog id="confirmDlg" aria-labelledby="cfMsg">
+  <div class="cf-body">
+    <p id="cfMsg"></p>
+    <div class="cf-btns">
+      <button type="button" class="btn" id="cfNo">Cancel</button>
+      <button type="button" class="btn btn-primary" id="cfYes">OK</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+<script>
+(function(){
+  'use strict';
+  // Item screen: the calculator, used to add a new item or edit one from the order
+  var A = App, $ = A.$;
+  var ODEF = A.ODEF, clean = A.clean, r2 = A.r2, fN = A.fN, fKg = A.fKg, fRs = A.fRs, fRs3 = A.fRs3, key = A.key, calc = A.calc;
+  var S = A.S;
+  var OL = A.loadOrder();
+  var editId = new URLSearchParams(location.search).get('id');
+  var idx = editId ? A.findIndex(OL, editId) : -1;
+  if (editId && idx < 0){ location.replace('./'); return; }   // item no longer exists
+
+  // starting values: the saved item (Edit) or an empty item with today's rates from the previous item (Add)
+  var O;
+  if (idx >= 0){
+    O = Object.assign({}, ODEF, OL.items[idx].inputs);
+  } else {
+    var last = OL.items[OL.items.length - 1];
+    O = Object.assign({}, ODEF, { rate: last ? last.inputs.rate : '', palRate: last ? last.inputs.palRate : '' });
+    if (S.sizes.length){ O.size = key(S.sizes[0].w, S.sizes[0].d); O.w = S.sizes[0].w; O.d = S.sizes[0].d; }
+  }
+  O.palMicron = S.palMicron;
+
+  // ---------- DOM helpers ----------
+  function row(name, how, val, cls){
+    var r = document.createElement('div'); r.className = 'row' + (cls ? ' ' + cls : '');
+    var m = document.createElement('div');
+    var n = document.createElement('span'); n.className = 'row-name'; n.textContent = name; m.appendChild(n);
+    if (how){ var h = document.createElement('span'); h.className = 'row-how'; h.textContent = how; m.appendChild(h); }
+    var v = document.createElement('span'); v.className = 'row-val'; v.textContent = val;
+    r.appendChild(m); r.appendChild(v);
+    return r;
+  }
+  function fill(el, rows){ el.textContent = ''; rows.forEach(function(r){ el.appendChild(r); }); }
+
+  // ---------- controls ----------
+  function buildSizeSelect(){
+    var sel = $('size'); sel.textContent = '';
+    S.sizes.forEach(function(p){
+      var op = document.createElement('option');
+      op.value = key(p.w, p.d);
+      op.textContent = fN(p.w) + ' × ' + fN(p.d) + ' + ' + fN(p.flap);
+      sel.appendChild(op);
+    });
+    var c = document.createElement('option'); c.value = 'custom'; c.textContent = 'Custom size'; sel.appendChild(c);
+    var keys = S.sizes.map(function(p){ return key(p.w, p.d); });
+    if (O.size !== 'custom' && keys.indexOf(O.size) < 0){ O.size = keys[0]; O.w = S.sizes[0].w; O.d = S.sizes[0].d; }
+    sel.value = O.size;
+  }
+  function buildMicronSeg(){
+    var seg = $('micronSeg'); seg.textContent = '';
+    if (S.microns.indexOf(Number(O.micron)) < 0) O.micron = S.microns[0];
+    S.microns.forEach(function(m){
+      var l = document.createElement('label');
+      var i = document.createElement('input'); i.type = 'radio'; i.name = 'micron'; i.value = String(m);
+      if (Number(O.micron) === m) i.checked = true;
+      var s = document.createElement('span'); s.textContent = fN(m);
+      l.appendChild(i); l.appendChild(s); seg.appendChild(l);
+    });
+    $('micronField').style.gridColumn = S.microns.length > 3 ? '1 / -1' : '';
+  }
+  function setRadio(name, value){
+    var els = document.querySelectorAll('input[name="' + name + '"]');
+    for (var i = 0; i < els.length; i++) els[i].checked = (els[i].value === value);
+  }
+  function syncInputs(){
+    buildSizeSelect();
+    buildMicronSeg();
+    $('customRow').hidden = O.size !== 'custom';
+    $('cf').value = O.cflap;
+    $('cl').value = O.clab;
+    $('cf').placeholder = '1';
+    if (O.size === 'custom'){ $('cw').value = O.w || ''; $('cd').value = O.d || ''; }
+    setRadio('material', O.material === 'ldpe' ? 'ldpe' : 'pp');
+    setRadio('pal', O.pal ? 'yes' : 'no');
+    setRadio('tape', O.tape ? 'yes' : 'no');
+    setRadio('print', String([2, 4, 6].indexOf(Number(O.print)) >= 0 ? Number(O.print) : 0));
+    $('palMicRow').hidden = !O.pal;
+    $('palMic').textContent = fN(S.palMicron);
+    $('rate').value = O.rate;
+    $('palRate').value = O.palRate;
+    showPalRate();
+    $('qty').value = O.qty;
+  }
+
+  // ---------- diagram: one bag cut from the roll ----------
+  function diagram(W, D, flap, tapeOn){
+    var R = 2 * D + flap;
+    var narrow = window.innerWidth < 640;
+    var s = Math.min((narrow ? 90 : 100) / W, (narrow ? 100 : 118) / R);
+    var bw = W * s, bh = R * s;
+    var x0 = 4, y0 = 8;
+    var fH = flap * s, dH = D * s;
+    var vbW = x0 + bw + 196, vbH = y0 + bh + 38;
+    var lx = x0 + bw + 10;
+    var yFlapMid = y0 + fH / 2;
+    var yBackMid = y0 + fH + dH / 2;
+    var yFrontMid = y0 + fH + dH + dH / 2;
+    var flapLabelY = Math.min(yFlapMid, yBackMid - 16);
+    var svg = '';
+    svg += '<svg class="dg" width="' + vbW.toFixed(0) + '" height="' + vbH.toFixed(0) + '" viewBox="0 0 ' + vbW.toFixed(1) + ' ' + vbH.toFixed(1) + '" role="img" aria-label="One bag cut from the roll: ' + fN(W) + ' inch wide, roll width ' + fN(R) + ' inch made of ' + fN(D) + ' plus ' + fN(D) + ' plus ' + fN(flap) + ' inch flap">';
+    svg += '<rect class="film" x="' + x0 + '" y="' + y0 + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="2"/>';
+    if (flap > 0) svg += '<line class="edge" x1="' + x0 + '" y1="' + (y0 + fH).toFixed(1) + '" x2="' + (x0 + bw).toFixed(1) + '" y2="' + (y0 + fH).toFixed(1) + '"/>';
+    if (tapeOn && flap > 0){
+      var th = Math.max(3, Math.min(fH * 0.55, 12));
+      svg += '<rect class="tape" x="' + (x0 + 4).toFixed(1) + '" y="' + (y0 + (fH - th) / 2).toFixed(1) + '" width="' + Math.max(0, bw - 8).toFixed(1) + '" height="' + th.toFixed(1) + '" rx="1.5"/>';
+    }
+    svg += '<line class="fold" x1="' + x0 + '" y1="' + (y0 + fH + dH).toFixed(1) + '" x2="' + (x0 + bw).toFixed(1) + '" y2="' + (y0 + fH + dH).toFixed(1) + '"/>';
+    if (flap > 0) svg += '<text x="' + lx.toFixed(1) + '" y="' + (flapLabelY + 4).toFixed(1) + '">' + fN(flap) + ' in flap' + (tapeOn ? ' + tape' : '') + '</text>';
+    svg += '<text x="' + lx.toFixed(1) + '" y="' + (yBackMid + 4).toFixed(1) + '">' + fN(D) + ' in</text>';
+    svg += '<text class="m" x="' + lx.toFixed(1) + '" y="' + (y0 + fH + dH + 4).toFixed(1) + '">fold</text>';
+    svg += '<text x="' + lx.toFixed(1) + '" y="' + (yFrontMid + 4).toFixed(1) + '">' + fN(D) + ' in</text>';
+    var yd = y0 + bh + 10;
+    svg += '<line class="dim" x1="' + x0 + '" y1="' + yd.toFixed(1) + '" x2="' + (x0 + bw).toFixed(1) + '" y2="' + yd.toFixed(1) + '"/>';
+    svg += '<line class="dim" x1="' + x0 + '" y1="' + (yd - 4).toFixed(1) + '" x2="' + x0 + '" y2="' + (yd + 4).toFixed(1) + '"/>';
+    svg += '<line class="dim" x1="' + (x0 + bw).toFixed(1) + '" y1="' + (yd - 4).toFixed(1) + '" x2="' + (x0 + bw).toFixed(1) + '" y2="' + (yd + 4).toFixed(1) + '"/>';
+    svg += '<text x="' + (x0 + bw / 2).toFixed(1) + '" y="' + (yd + 19).toFixed(1) + '" text-anchor="middle">' + fN(W) + ' in cut</text>';
+    // roll width bracket on the right
+    var bx = lx + 112, yt = y0, yb = y0 + bh, ym = (yt + yb) / 2;
+    svg += '<line class="dim" x1="' + bx.toFixed(1) + '" y1="' + yt.toFixed(1) + '" x2="' + bx.toFixed(1) + '" y2="' + yb.toFixed(1) + '"/>';
+    svg += '<line class="dim" x1="' + (bx - 4).toFixed(1) + '" y1="' + yt.toFixed(1) + '" x2="' + (bx + 4).toFixed(1) + '" y2="' + yt.toFixed(1) + '"/>';
+    svg += '<line class="dim" x1="' + (bx - 4).toFixed(1) + '" y1="' + yb.toFixed(1) + '" x2="' + (bx + 4).toFixed(1) + '" y2="' + yb.toFixed(1) + '"/>';
+    svg += '<text x="' + (bx + 8).toFixed(1) + '" y="' + (ym - 2).toFixed(1) + '" style="font-weight:700">' + fN(R) + ' in</text>';
+    svg += '<text class="m" x="' + (bx + 8).toFixed(1) + '" y="' + (ym + 13).toFixed(1) + '">roll width</text>';
+    svg += '</svg>';
+    return svg;
+  }
+
+  // ---------- render ----------
+  function render(){
+    var valid = O.w > 0 && O.d > 0 && O.micron > 0;
+    if (!valid){
+      $('diagram').textContent = '';
+      $('diagramCap').textContent = 'Enter the bag width and depth.';
+      $('sLabel').textContent = 'Price';
+      $('sBig').textContent = '—'; $('sSub').hidden = true;
+      $('sNeed').hidden = false; $('sNeed').textContent = 'Enter the bag width and depth.';
+      fill($('weightRows'), []); fill($('priceRows'), []);
+      $('saveItem').disabled = true;
+      return;
+    }
+    var c = calc(S, O);
+    $('saveItem').disabled = !c.ready;
+    var Kname = O.material === 'ldpe' ? 'LDPE' : 'PP / BOPP';
+
+    // price summary
+    // price box: total for the entered quantity (or per 1000 when no quantity is given)
+    var qn = Math.floor(Number(O.qty));
+    var useQ = qn > 0;
+    $('sLabel').textContent = 'Price for ' + (useQ ? qn : 1000).toLocaleString('en-IN') + ' bags';
+    // each price line is rounded to the paisa; the total is the sum of those lines
+    var fq = (useQ ? qn : 1000) / 1000;
+    var amt = { bag: r2(c.bagCost * fq), pal: r2(c.palCost * fq), lab: r2(c.labour * fq), tape: r2(c.tape * fq), print: r2(c.printing * fq) };
+    amt.total = r2(amt.bag + amt.pal + amt.print + amt.lab + amt.tape);
+    if (c.ready){
+      $('sBig').textContent = fRs(amt.total);
+      $('sPiece').textContent = fRs3(amt.total / (useQ ? qn : 1000));
+      $('sKg').textContent = fRs(c.netKg > 0 ? amt.total / (c.netKg * fq) : 0);
+      $('sSub').hidden = false; $('sNeed').hidden = true;
+    } else {
+      $('sBig').textContent = '—';
+      $('sSub').hidden = true; $('sNeed').hidden = false;
+      $('sNeed').textContent = !c.hasRate ? 'Enter today’s plastic rate to see the price.' : 'Enter today’s pal rate to see the price.';
+    }
+
+    // diagram
+    $('diagram').innerHTML = diagram(c.W, c.D, c.flap, O.tape);
+    $('diagramCap').textContent = '';
+
+    // everything below is for the entered quantity (1000 bags when it is empty)
+    var qq = Math.floor(Number(O.qty)); if (!(qq > 0)) qq = 1000;
+    var f = qq / 1000, qLabel = qq.toLocaleString('en-IN');
+    var one = qq === 1000, xf = one ? '' : ' × ' + fN(f, 3);
+    $('weightHeading').textContent = 'Weight for ' + qLabel + ' bags';
+    $('priceHeading').textContent = 'Price breakdown';
+
+    // weight
+    var w = [];
+    w.push(row('Roll width', fN(c.D) + ' + ' + fN(c.D) + ' + ' + fN(c.flap) + ' flap', fN(c.roll) + ' in'));
+    w.push(row('Bag film (' + fN(O.micron) + ' micron)', fN(c.W) + ' × ' + fN(c.roll) + ' × ' + fN(O.micron) + ' ÷ ' + fN(c.K) + ' (' + Kname + ')' + (one ? '' : ' = ' + fKg(c.bagKg) + ' per 1000' + xf), fKg(c.bagKg * f)));
+    if (O.pal) w.push(row('Pal (' + fN(c.pm) + ' micron)', fN(c.W) + ' × ' + fN(c.D) + ' × ' + fN(c.pm) + ' ÷ ' + fN(c.K) + (one ? '' : ' = ' + fKg(c.palKg) + ' per 1000' + xf), fKg(c.palKg * f)));
+    var totHow = O.pal ? 'Bag film + pal' : '';
+    if (S.wastagePct > 0) totHow += (totHow ? '. ' : '') + 'Plastic needed with ' + fN(S.wastagePct, 2) + '% wastage: ' + fKg(c.usedKg * f);
+    w.push(row('Total weight', totHow, fKg(c.netKg * f), 'total'));
+    if (O.tape) w.push(row('Tape needed', qLabel + ' bags × ' + fN(c.W) + ' in = ' + fN(c.tapeIn * f, 0) + ' in', fN(c.tapeM * f, 1) + ' m'));
+    fill($('weightRows'), w);
+
+    // price
+    var p = [];
+    var wtxt = S.wastagePct > 0 ? ' + ' + fN(S.wastagePct, 2) + '% wastage = ' : '';
+    var bagHow = fKg(c.bagKg * f) + (wtxt ? wtxt + fKg(c.bagUsed * f) : '') + ' × ' + (c.hasRate ? fRs(c.rate) : 'today’s plastic rate');
+    if (c.hasRate) p.push(row('Bag plastic', bagHow, fRs(amt.bag)));
+    else p.push(row('Bag plastic', bagHow, 'Enter rate', 'pending'));
+    if (O.pal){
+      var palHow = fKg(c.palKg * f) + (wtxt ? wtxt + fKg(c.palUsed * f) : '') + ' × ' + (c.hasPalRate ? fRs(c.palRate) : 'today’s pal rate');
+      if (c.hasPalRate) p.push(row('Pal plastic', palHow, fRs(amt.pal)));
+      else p.push(row('Pal plastic', palHow, 'Enter rate', 'pending'));
+    }
+    if (c.colors) p.push(row('Printing (' + c.colors + ' color)', 'Bag film ' + fKg(c.bagKg * f) + ' × ' + fRs(c.printRate) + ' per kg', fRs(amt.print)));
+    var labWho = c.labourCustom ? 'Custom size rate: ' : 'Rate for ' + fN(c.W) + ' × ' + fN(c.D) + ' size: ';
+    p.push(row('Labour & profit', labWho + fRs(c.labRate) + ' per 1000' + xf, fRs(amt.lab)));
+    if (O.tape){
+      var tHow;
+      if (S.tapeUnit === 'per1000') tHow = fN(c.W) + ' in × ' + fRs(S.tapeRate) + ' per inch' + (one ? '' : ' = ' + fRs(c.tape) + ' per 1000' + xf);
+      else if (S.tapeUnit === 'meter') tHow = fN(c.tapeM * f, 1) + ' m × ' + fRs(S.tapeRate) + ' per m';
+      else tHow = fN(c.tapeIn * f, 0) + ' in × ' + fRs(S.tapeRate) + ' per inch';
+      p.push(row('Tape', tHow, fRs(amt.tape)));
+    }
+    if (c.ready) p.push(row('Total for ' + qLabel + ' bags', '', fRs(amt.total), 'total'));
+    else p.push(row('Total for ' + qLabel + ' bags', 'Needs today’s rates', 'Enter rate', 'total pending'));
+    fill($('priceRows'), p);
+  }
+
+  function saveOrder(){ /* the item is stored only when Save item is pressed */ }
+
+
+  // ---------- events ----------
+  $('size').addEventListener('change', function(e){
+    var v = e.target.value;
+    O.size = v;
+    if (v === 'custom'){
+      $('customRow').hidden = false;
+      $('cw').value = O.w || ''; $('cd').value = O.d || '';
+    } else {
+      $('customRow').hidden = true;
+      var parts = v.split('x'); O.w = Number(parts[0]); O.d = Number(parts[1]);
+    }
+    saveOrder(); render();
+  });
+  $('cw').addEventListener('input', function(e){ O.w = Number(e.target.value) || 0; saveOrder(); render(); });
+  $('cd').addEventListener('input', function(e){ O.d = Number(e.target.value) || 0; saveOrder(); render(); });
+  $('cf').addEventListener('input', function(e){ O.cflap = e.target.value; saveOrder(); render(); });
+  $('cl').addEventListener('input', function(e){ O.clab = e.target.value; saveOrder(); render(); });
+  document.addEventListener('change', function(e){
+    var t = e.target;
+    if (!t || t.type !== 'radio') return;
+    if (t.name === 'material') O.material = t.value;
+    else if (t.name === 'micron') O.micron = Number(t.value);
+    else if (t.name === 'pal'){
+      O.pal = t.value === 'yes';
+      if (O.pal){ O.palMicron = S.palMicron; }
+      $('palMicRow').hidden = !O.pal;
+      showPalRate();
+    }
+    else if (t.name === 'tape') O.tape = t.value === 'yes';
+    else if (t.name === 'print') O.print = Number(t.value);
+    else return;
+    saveOrder(); render();
+  });
+  $('rate').addEventListener('input', function(e){ O.rate = e.target.value; saveOrder(); render(); });
+  $('palRate').addEventListener('input', function(e){ O.palRate = e.target.value; saveOrder(); render(); });
+  function showPalRate(){ $('palRateWrap').hidden = !O.pal; $('ratesRow').classList.toggle('two', !!O.pal); }
+  $('qty').addEventListener('input', function(e){ O.qty = e.target.value; saveOrder(); render(); });
+
+  function applySettings(){
+    S = A.S;
+    O.palMicron = S.palMicron;
+    syncInputs(); render();
+  }
+
+  // ---------- title, Save item and Cancel ----------
+  $('itemTitle').textContent = idx >= 0 ? 'Edit item ' + (idx + 1) : 'Add item ' + (OL.items.length + 1);
+  $('itemSub').textContent = OL.customer ? 'Order for ' + OL.customer : 'Price and weight for your order quantity';
+  document.title = $('itemTitle').textContent + ' – Bag price calculator';
+
+  syncInputs();
+  render();
+  var startSnap = JSON.stringify(A.pickInputs(O)), leaving = false;
+  function changed(){ return JSON.stringify(A.pickInputs(O)) !== startSnap; }
+  function backToOrder(){ leaving = true; location.replace('./'); }
+
+  $('saveItem').addEventListener('click', function(){
+    var res = A.priceItem(O);
+    if (!res.ok) return;
+    var list = A.loadOrder();                       // latest copy, in case it changed meanwhile
+    var rec = { id: editId || A.newId(), inputs: A.pickInputs(O), res: res, stamp: A.settingsStamp() };
+    var i = editId ? A.findIndex(list, editId) : -1;
+    if (i >= 0) list.items[i] = rec; else list.items.push(rec);
+    A.saveOrder(list);
+    backToOrder();
+  });
+  $('cancelItem').addEventListener('click', function(){
+    if (!changed()){ backToOrder(); return; }
+    A.askConfirm('You have changed this item. Leave without saving the changes?', 'Leave without saving', true, 'Keep editing')
+      .then(function(ok){ if (ok) backToOrder(); });
+  });
+  // warn before leaving with unsaved changes (closing the tab, browser Back, refresh)
+  window.addEventListener('beforeunload', function(e){ if (!leaving && changed()){ e.preventDefault(); e.returnValue = ''; } });
+
+  A.loadShared(applySettings);
+  window.addEventListener('storage', function(e){ if (e.key === A.KS){ A.reloadSettings(); applySettings(); } });
+  // redraw when the screen size changes (e.g. phone rotated), so the drawing fits
+  var lastNarrow = window.innerWidth < 640;
+  window.addEventListener('resize', function(){ var n = window.innerWidth < 640; if (n !== lastNarrow){ lastNarrow = n; render(); } });
+})();
+</script>
+</body>
+</html>
