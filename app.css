@@ -150,9 +150,6 @@ textarea{ resize:vertical; min-height:60px; }
 /* ===== Order (home) screen ===== */
 .vh{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 .home{ max-width:1400px; margin:0 auto; padding:0 12px 16px; display:grid; gap:12px; }
-.order-head{ display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; justify-content:space-between; }
-.oh-fields{ display:grid; grid-template-columns:minmax(180px, 360px); gap:10px; flex:1 1 auto; max-width:360px; }
-.oh-actions{ display:flex; gap:10px; flex-wrap:wrap; }
 input[type=date]{ width:100%; font:inherit; font-size:16px; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:6px 10px; min-height:36px; }
 .stale{ display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; background:var(--note); border:1px solid var(--note-line); border-radius:10px; padding:8px 12px; font-weight:600; font-size:14px; }
 .items-empty{ color:var(--muted); margin:6px 0 4px; }
@@ -182,11 +179,7 @@ table.items{ width:100%; border-collapse:collapse; font-variant-numeric:tabular-
 @media (max-width:760px){
   .tablewrap{ display:none !important; }
   .cards{ display:grid; gap:8px; }
-  .oh-fields{ grid-template-columns:1fr; max-width:none; }
-  .order-head{ align-items:stretch; }
-  .oh-actions{ width:100%; }
-  .oh-actions .btn{ flex:1 1 0; }
-}
+    }
 .cf-body{ padding:18px; }
 .cf-body p{ margin:0 0 16px; font-size:16px; }
 .cf-btns{ display:flex; gap:10px; justify-content:flex-end; }
@@ -263,27 +256,22 @@ body.setup .top, body.setup .layout{ display:none; }
 a.btn{ text-decoration:none; display:inline-block; }
 .backlink{ display:inline-block; margin-top:6px; font-weight:600; color:var(--accent); }
 
-/* ----- Today's rates on the order screen, read-only on the item screen ----- */
-.order-head .ratebox{ grid-column:auto; flex:1 1 320px; max-width:460px; }
-.order-head{ align-items:center; }
-@media (max-width:760px){ .order-head{ align-items:stretch; } .order-head .ratebox{ max-width:none; } }
-/* Customer name and the buttons copy the yellow box's structure (border, padding, heading line, label line),
-   so they line up with the Plastic / Pal boxes whatever font the browser uses */
-.oh-btns{ display:flex; gap:10px; flex-wrap:wrap; }
-.oh-sp1, .oh-sp2{ display:block; visibility:hidden; line-height:1.4; }
-.oh-sp1{ font-weight:700; font-size:14px; margin-bottom:2px; }     /* same as the "Today’s rates" heading */
-.oh-sp2{ font-weight:600; font-size:13px; margin-bottom:1px; }     /* same as the "Plastic" label */
-@media (min-width:761px){
-  .order-head{ align-items:flex-start; }
-  .order-head .oh-fields, .order-head .oh-actions{ display:block; border:1px solid transparent; padding:5px 0 6px; }
-  .order-head .oh-fields label{ font-size:13px; line-height:1.4; margin:0 0 1px; }
-  .oh-btns{ margin-top:-2px; }                                       /* buttons are 4px taller than the boxes */
-}
-@media (max-width:760px){
-  .oh-sp1, .oh-sp2{ display:none; }
-  .oh-btns{ width:100%; }
+/* ----- Order screen: one row of matching fields ----- */
+.oh-grid{ display:grid; grid-template-columns:minmax(200px, 1.4fr) minmax(170px, 1fr) minmax(170px, 1fr) auto; column-gap:12px; row-gap:4px; align-items:end; }
+.oh-grid .f > label{ font-size:14px; line-height:1.3; margin:0 0 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.oh-grid input{ min-height:38px; height:38px; }
+.oh-btns{ display:flex; gap:10px; }
+.oh-btns .btn{ min-height:38px; height:38px; padding-top:0; padding-bottom:0; display:inline-flex; align-items:center; justify-content:center; }
+.oh-hint{ grid-column:2 / 4; margin:2px 0 0; }
+@media (max-width:900px){
+  .oh-grid{ grid-template-columns:1fr 1fr; }
+  .oh-cust{ grid-column:1 / -1; }
+  .oh-hint{ grid-column:1 / -1; grid-row:3; }
+  .oh-btns{ grid-column:1 / -1; grid-row:4; margin-top:6px; }
   .oh-btns .btn{ flex:1 1 0; }
 }
+@media (max-width:600px){ .oh-grid .f > label{ white-space:normal; overflow:visible; } }
+/* read-only rates on the item screen */
 .ratebox input.locked{ background:transparent; border-color:transparent; font-weight:700; font-family:var(--font-num); font-size:18px; padding-left:2px; cursor:default; }
 .ratebox input.locked:focus-visible{ outline:none; }
 .hint.need{ color:var(--error); font-weight:600; }

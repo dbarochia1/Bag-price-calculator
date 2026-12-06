@@ -22,25 +22,15 @@
 </header>
 <main class="home">
   <section class="card order-head" aria-label="Order">
-    <div class="oh-fields">
-      <span class="oh-sp1" aria-hidden="true">&nbsp;</span>
-      <div class="f"><label for="custName">Customer name</label><input id="custName" type="text" autocomplete="off" placeholder="Enter customer name"></div>
-    </div>
-    <div class="ratebox">
-      <div class="rates-title" id="ratesTitle">Today’s rates (₹ per kg)</div>
-      <div class="rates two" role="group" aria-labelledby="ratesTitle">
-        <div><label for="oRate">Plastic</label><input id="oRate" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter rate" aria-label="Today’s plastic rate, ₹ per kg"></div>
-        <div><label for="oPalRate">Pal</label><input id="oPalRate" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter rate" aria-label="Today’s pal rate, ₹ per kg"></div>
-      </div>
-      <p class="hint">Used for every item in this order. Rates change daily, so check them before every quote.</p>
-    </div>
-    <div class="oh-actions">
-      <span class="oh-sp1" aria-hidden="true">&nbsp;</span>
-      <span class="oh-sp2" aria-hidden="true">&nbsp;</span>
+    <div class="oh-grid">
+      <div class="f oh-cust"><label for="custName">Customer name</label><input id="custName" type="text" autocomplete="off" placeholder="Enter customer name"></div>
+      <div class="f"><label for="oRate">Today’s plastic rate (₹ per kg)</label><input id="oRate" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter rate"></div>
+      <div class="f"><label for="oPalRate">Today’s pal rate (₹ per kg)</label><input id="oPalRate" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter rate"></div>
       <div class="oh-btns">
         <button type="button" class="btn" id="newOrder">New order</button>
         <button type="button" class="btn btn-primary" id="addItem">+ Add item</button>
       </div>
+      <p class="hint oh-hint">Used for every item in this order. Rates change daily, so check them before every quote.</p>
     </div>
   </section>
   <div class="stale" id="staleNote" role="status" hidden>
