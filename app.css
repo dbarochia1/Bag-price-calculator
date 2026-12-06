@@ -264,13 +264,13 @@ a.btn{ text-decoration:none; display:inline-block; }
 .oh-btns .btn{ min-height:38px; height:38px; padding-top:0; padding-bottom:0; display:inline-flex; align-items:center; justify-content:center; }
 .oh-hint{ grid-column:2 / 4; margin:2px 0 0; }
 @media (max-width:900px){
-  .oh-grid{ grid-template-columns:1fr 1fr; }
+  .oh-grid{ grid-template-columns:1fr 1fr; row-gap:10px; }
   .oh-cust{ grid-column:1 / -1; }
-  .oh-hint{ grid-column:1 / -1; grid-row:3; }
-  .oh-btns{ grid-column:1 / -1; grid-row:4; margin-top:6px; }
-  .oh-btns .btn{ flex:1 1 0; }
+  .oh-hint{ grid-column:1 / -1; grid-row:3; margin-top:-6px; }
+  .oh-btns{ grid-column:1 / -1; grid-row:4; justify-content:flex-end; }   /* buttons on the right */
 }
 @media (max-width:600px){ .oh-grid .f > label{ white-space:normal; overflow:visible; } }
+@media (max-width:480px){ .oh-btns .btn{ flex:1 1 0; } }               /* phone: full width, easier to tap */
 /* read-only rates on the item screen */
 .ratebox input.locked{ background:transparent; border-color:transparent; font-weight:700; font-family:var(--font-num); font-size:18px; padding-left:2px; cursor:default; }
 .ratebox input.locked:focus-visible{ outline:none; }
