@@ -267,13 +267,22 @@ a.btn{ text-decoration:none; display:inline-block; }
 .order-head .ratebox{ grid-column:auto; flex:1 1 320px; max-width:460px; }
 .order-head{ align-items:center; }
 @media (max-width:760px){ .order-head{ align-items:stretch; } .order-head .ratebox{ max-width:none; } }
-/* laptop: line up Customer name with the Plastic / Pal boxes, and the buttons with them too */
+/* Customer name and the buttons copy the yellow box's structure (border, padding, heading line, label line),
+   so they line up with the Plastic / Pal boxes whatever font the browser uses */
+.oh-btns{ display:flex; gap:10px; flex-wrap:wrap; }
+.oh-sp1, .oh-sp2{ display:block; visibility:hidden; line-height:1.4; }
+.oh-sp1{ font-weight:700; font-size:14px; margin-bottom:2px; }     /* same as the "Today’s rates" heading */
+.oh-sp2{ font-weight:600; font-size:13px; margin-bottom:1px; }     /* same as the "Plastic" label */
 @media (min-width:761px){
   .order-head{ align-items:flex-start; }
-  .order-head .oh-fields{ padding-top:28px; }
-  .order-head .oh-fields label{ margin-bottom:1px; }
-  .order-head #custName{ min-height:36px; height:36px; }
-  .order-head .oh-actions{ padding-top:44px; }
+  .order-head .oh-fields, .order-head .oh-actions{ display:block; border:1px solid transparent; padding:5px 0 6px; }
+  .order-head .oh-fields label{ font-size:13px; line-height:1.4; margin:0 0 1px; }
+  .oh-btns{ margin-top:-2px; }                                       /* buttons are 4px taller than the boxes */
+}
+@media (max-width:760px){
+  .oh-sp1, .oh-sp2{ display:none; }
+  .oh-btns{ width:100%; }
+  .oh-btns .btn{ flex:1 1 0; }
 }
 .ratebox input.locked{ background:transparent; border-color:transparent; font-weight:700; font-family:var(--font-num); font-size:18px; padding-left:2px; cursor:default; }
 .ratebox input.locked:focus-visible{ outline:none; }

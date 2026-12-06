@@ -23,6 +23,7 @@
 <main class="home">
   <section class="card order-head" aria-label="Order">
     <div class="oh-fields">
+      <span class="oh-sp1" aria-hidden="true">&nbsp;</span>
       <div class="f"><label for="custName">Customer name</label><input id="custName" type="text" autocomplete="off" placeholder="Enter customer name"></div>
     </div>
     <div class="ratebox">
@@ -34,8 +35,12 @@
       <p class="hint">Used for every item in this order. Rates change daily, so check them before every quote.</p>
     </div>
     <div class="oh-actions">
-      <button type="button" class="btn" id="newOrder">New order</button>
-      <button type="button" class="btn btn-primary" id="addItem">+ Add item</button>
+      <span class="oh-sp1" aria-hidden="true">&nbsp;</span>
+      <span class="oh-sp2" aria-hidden="true">&nbsp;</span>
+      <div class="oh-btns">
+        <button type="button" class="btn" id="newOrder">New order</button>
+        <button type="button" class="btn btn-primary" id="addItem">+ Add item</button>
+      </div>
     </div>
   </section>
   <div class="stale" id="staleNote" role="status" hidden>
