@@ -267,6 +267,14 @@ a.btn{ text-decoration:none; display:inline-block; }
 .order-head .ratebox{ grid-column:auto; flex:1 1 320px; max-width:460px; }
 .order-head{ align-items:center; }
 @media (max-width:760px){ .order-head{ align-items:stretch; } .order-head .ratebox{ max-width:none; } }
+/* laptop: line up Customer name with the Plastic / Pal boxes, and the buttons with them too */
+@media (min-width:761px){
+  .order-head{ align-items:flex-start; }
+  .order-head .oh-fields{ padding-top:28px; }
+  .order-head .oh-fields label{ margin-bottom:1px; }
+  .order-head #custName{ min-height:36px; height:36px; }
+  .order-head .oh-actions{ padding-top:44px; }
+}
 .ratebox input.locked{ background:transparent; border-color:transparent; font-weight:700; font-family:var(--font-num); font-size:18px; padding-left:2px; cursor:default; }
 .ratebox input.locked:focus-visible{ outline:none; }
 .hint.need{ color:var(--error); font-weight:600; }
