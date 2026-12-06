@@ -263,6 +263,15 @@ body.setup .top, body.setup .layout{ display:none; }
 a.btn{ text-decoration:none; display:inline-block; }
 .backlink{ display:inline-block; margin-top:6px; font-weight:600; color:var(--accent); }
 
+/* ----- Today's rates on the order screen, read-only on the item screen ----- */
+.order-head .ratebox{ grid-column:auto; flex:1 1 320px; max-width:460px; }
+.order-head{ align-items:center; }
+@media (max-width:760px){ .order-head{ align-items:stretch; } .order-head .ratebox{ max-width:none; } }
+.ratebox input.locked{ background:transparent; border-color:transparent; font-weight:700; font-family:var(--font-num); font-size:18px; padding-left:2px; cursor:default; }
+.ratebox input.locked:focus-visible{ outline:none; }
+.hint.need{ color:var(--error); font-weight:600; }
+.items td.need{ color:var(--error); font-family:var(--font); font-size:13.5px; font-weight:600; }
+
 /* ----- Settings page ----- */
 .dlg-foot{ justify-content:flex-end; }
 .set-group .grid3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }

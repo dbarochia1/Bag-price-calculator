@@ -25,6 +25,14 @@
     <div class="oh-fields">
       <div class="f"><label for="custName">Customer name</label><input id="custName" type="text" autocomplete="off" placeholder="Enter customer name"></div>
     </div>
+    <div class="ratebox">
+      <div class="rates-title" id="ratesTitle">Today’s rates (₹ per kg)</div>
+      <div class="rates two" role="group" aria-labelledby="ratesTitle">
+        <div><label for="oRate">Plastic</label><input id="oRate" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter rate" aria-label="Today’s plastic rate, ₹ per kg"></div>
+        <div><label for="oPalRate">Pal</label><input id="oPalRate" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter rate" aria-label="Today’s pal rate, ₹ per kg"></div>
+      </div>
+      <p class="hint">Used for every item in this order. Rates change daily, so check them before every quote.</p>
+    </div>
     <div class="oh-actions">
       <button type="button" class="btn" id="newOrder">New order</button>
       <button type="button" class="btn btn-primary" id="addItem">+ Add item</button>
@@ -91,33 +99,35 @@
     $('grandBox').hidden = n === 0;
     var stamp = settingsStamp();
     $('staleNote').hidden = !items.some(function(it){ return it.stamp !== stamp; });
-    var T = { qty:0, kg:0, usedKg:0, tapeM:0, bag:0, pal:0, print:0, lab:0, tape:0, total:0 };
+    var T = { qty:0, kg:0, usedKg:0, tapeM:0, bag:0, pal:0, print:0, lab:0, tape:0, total:0 }, missing = 0;
     var body = $('itemsBody'), cards = $('itemCards');
     body.textContent = ''; cards.textContent = '';
     items.forEach(function(it, i){
-      var r = it.res, a = r.a;
+      var r = it.res, a = r.a, miss = !r.ok;
+      if (miss) missing++;
       T.qty += r.qty; T.kg += r.kg; T.usedKg += r.usedKg; T.tapeM += r.tapeM;
       ['bag','pal','print','lab','tape','total'].forEach(function(k){ T[k] += a[k]; });
       // table row (laptop)
       var tr = el('tr');
       tr.appendChild(el('td', '', String(i + 1)));
-      var tdI = el('td', 'l'); tdI.appendChild(el('b', '', r.label)); tdI.appendChild(el('span', 'sub', r.desc)); tdI.appendChild(el('span', 'sub', r.rates));
+      var tdI = el('td', 'l'); tdI.appendChild(el('b', '', r.label)); tdI.appendChild(el('span', 'sub', r.desc));
       tr.appendChild(tdI);
       tr.appendChild(el('td', '', r.qty.toLocaleString('en-IN')));
       tr.appendChild(el('td', '', fN(r.kg, 4)));
-      tr.appendChild(el('td', '', fRs(a.bag)));
-      tr.appendChild(el('td', '', money0(a.pal, it.inputs.pal)));
+      tr.appendChild(el('td', '', miss ? '—' : fRs(a.bag)));
+      tr.appendChild(el('td', '', miss ? '—' : money0(a.pal, it.inputs.pal)));
       tr.appendChild(el('td', '', money0(a.print, Number(it.inputs.print) > 0)));
       tr.appendChild(el('td', '', fRs(a.lab)));
       tr.appendChild(el('td', '', money0(a.tape, it.inputs.tape)));
-      tr.appendChild(el('td', 'tot', fRs(a.total)));
+      tr.appendChild(miss ? el('td', 'need', 'Needs today’s rate') : el('td', 'tot', fRs(a.total)));
       var tdA = el('td'); tdA.appendChild(actButtons(it.id)); tr.appendChild(tdA);
       body.appendChild(tr);
       // card (phone)
       var cd = el('div', 'icard');
-      var top = el('div', 'icard-top'); top.appendChild(el('b', '', (i + 1) + '. ' + r.label)); top.appendChild(el('span', 'icard-total', fRs(a.total)));
+      var top = el('div', 'icard-top'); top.appendChild(el('b', '', (i + 1) + '. ' + r.label)); top.appendChild(el('span', 'icard-total', miss ? '—' : fRs(a.total)));
       cd.appendChild(top);
-      cd.appendChild(el('div', 'sub', r.desc + ' · ' + r.rates));
+      if (miss) cd.appendChild(el('div', 'sub need', 'Needs today’s rate'));
+      cd.appendChild(el('div', 'sub', r.desc));
       var lines = el('div', 'icard-lines');
       [['Quantity', r.qty.toLocaleString('en-IN') + ' pcs'], ['Weight', fN(r.kg, 4) + ' kg'], ['Bag plastic', fRs(a.bag)]]
         .concat(it.inputs.pal ? [['Pal plastic', fRs(a.pal)]] : [])
@@ -138,12 +148,12 @@
       ft.appendChild(el('td', 'l', 'Total (' + n + (n === 1 ? ' item)' : ' items)')));
       ft.appendChild(el('td', '', T.qty.toLocaleString('en-IN')));
       ft.appendChild(el('td', '', fN(T.kg, 4)));
-      ['bag','pal','print','lab','tape'].forEach(function(k){ ft.appendChild(el('td', '', fRs(r2(T[k])))); });
-      ft.appendChild(el('td', '', fRs(T.total)));
+      ['bag','pal','print','lab','tape'].forEach(function(k){ ft.appendChild(el('td', '', (missing && (k === 'bag' || k === 'pal')) || (k !== 'bag' && k !== 'lab' && !(r2(T[k]) > 0)) ? '—' : fRs(r2(T[k])))); });
+      ft.appendChild(el('td', '', missing ? '—' : fRs(T.total)));
       ft.appendChild(el('td', '', ''));
       foot.appendChild(ft);
       var tc = el('div', 'icard totals');
-      var tt = el('div', 'icard-top'); tt.appendChild(el('b', '', 'Total (' + n + (n === 1 ? ' item)' : ' items)'))); tt.appendChild(el('span', 'icard-total', fRs(T.total)));
+      var tt = el('div', 'icard-top'); tt.appendChild(el('b', '', 'Total (' + n + (n === 1 ? ' item)' : ' items)'))); tt.appendChild(el('span', 'icard-total', missing ? '—' : fRs(T.total)));
       tc.appendChild(tt);
       var tl = el('div', 'icard-lines');
       [['Quantity', T.qty.toLocaleString('en-IN') + ' pcs'], ['Weight', fN(T.kg, 4) + ' kg'], ['Bag plastic', fRs(r2(T.bag))], ['Pal plastic', fRs(r2(T.pal))], ['Printing', fRs(r2(T.print))], ['Labour & profit', fRs(r2(T.lab))], ['Tape', fRs(r2(T.tape))]]
@@ -152,8 +162,12 @@
       cards.appendChild(tc);
     }
     // grand total
-    $('gTotal').textContent = fRs(T.total);
+    $('gTotal').textContent = missing ? '—' : fRs(T.total);
     var gs = $('gStats'); gs.textContent = '';
+    if (missing){
+      gs.appendChild(el('span', 'sum-need', 'Enter today’s rates above to price ' + (missing === 1 ? 'the remaining item.' : 'all ' + missing + ' remaining items.')));
+      return;
+    }
     // items, pieces and weight are already in the Total row above, so only show what isn't there
     [[fN(T.usedKg, 4) + ' kg', ' plastic needed (with wastage)'], [fN(T.tapeM, 1) + ' m', ' tape needed'], [T.kg > 0 ? fRs(T.total / T.kg) : '—', ' average per kg']]
       .forEach(function(p){ var sp = el('span'); sp.appendChild(el('b', '', p[0])); sp.appendChild(document.createTextNode(p[1])); gs.appendChild(sp); });
@@ -181,7 +195,7 @@
     var msg = n ? 'Start a new order? This removes all ' + n + (n === 1 ? ' item' : ' items') + ' and the customer name.' : 'Start a new order? This clears the customer name.';
     askConfirm(msg, 'Start new order', true, 'Keep this order').then(function(ok){
       if (!ok) return;
-      OL = { customer:'', items:[] }; saveList(); $('custName').value = ''; renderHome();
+      OL = { customer:'', rate: OL.rate, palRate: OL.palRate, items:[] }; saveList(); $('custName').value = ''; renderHome();   // today's rates are kept
     });
   });
   $('updatePrices').addEventListener('click', function(){
@@ -191,17 +205,27 @@
   });
   $('custName').addEventListener('input', function(e){ OL.customer = e.target.value; saveList(); });
 
+  // today's rates: entered once here and used for every item
+  function showRates(){ $('oRate').value = OL.rate || ''; $('oPalRate').value = OL.palRate || ''; }
+  function onRate(){
+    OL.rate = $('oRate').value; OL.palRate = $('oPalRate').value;
+    A.repriceAll(OL); saveList(); renderHome();
+  }
+  $('oRate').addEventListener('input', onRate);
+  $('oPalRate').addEventListener('input', onRate);
+
   $('custName').value = OL.customer || '';
+  showRates();
   renderHome();
   A.loadShared(renderHome);
 
   // keep this screen up to date when settings or the order change in another tab
   window.addEventListener('storage', function(e){
     if (e.key === A.KS){ A.reloadSettings(); renderHome(); }
-    else if (e.key === A.KL){ OL = A.loadOrder(); $('custName').value = OL.customer || ''; renderHome(); }
+    else if (e.key === A.KL){ OL = A.loadOrder(); $('custName').value = OL.customer || ''; showRates(); renderHome(); }
   });
   // coming back with the browser's Back button: show the latest order
-  window.addEventListener('pageshow', function(e){ if (e.persisted){ OL = A.loadOrder(); $('custName').value = OL.customer || ''; renderHome(); } });
+  window.addEventListener('pageshow', function(e){ if (e.persisted){ OL = A.loadOrder(); $('custName').value = OL.customer || ''; showRates(); renderHome(); } });
 })();
 </script>
 </body>

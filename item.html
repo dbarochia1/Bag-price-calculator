@@ -157,6 +157,8 @@
     if (S.sizes.length){ O.size = key(S.sizes[0].w, S.sizes[0].d); O.w = S.sizes[0].w; O.d = S.sizes[0].d; }
   }
   O.palMicron = S.palMicron;
+  // today's rates come from the order screen
+  O.rate = OL.rate || ''; O.palRate = OL.palRate || '';
 
   // ---------- DOM helpers ----------
   function row(name, how, val, cls){
@@ -400,8 +402,22 @@
   $('itemSub').textContent = OL.customer ? 'Order for ' + OL.customer : 'Price and weight for your order quantity';
   document.title = $('itemTitle').textContent + ' – Bag price calculator';
 
+  // rates already set on the order screen are shown read-only; a missing rate can be entered here
+  function lockRates(){
+    var hasP = Number(OL.rate) > 0, hasPal = Number(OL.palRate) > 0;
+    $('rate').readOnly = hasP;       $('rate').classList.toggle('locked', hasP);
+    $('palRate').readOnly = hasPal;  $('palRate').classList.toggle('locked', hasPal);
+    var need = !hasP || (O.pal && !hasPal);
+    var h = document.querySelector('.ratebox .hint');
+    h.textContent = need ? 'Not entered on the order screen yet. Enter it here and it will be used for every item in this order.'
+                         : 'Set on the order screen for every item in this order.';
+    h.classList.toggle('need', need);
+  }
+  document.addEventListener('change', function(e){ if (e.target && e.target.name === 'pal') lockRates(); });
+
   syncInputs();
   render();
+  lockRates();
   var startSnap = JSON.stringify(A.pickInputs(O)), leaving = false;
   function changed(){ return JSON.stringify(A.pickInputs(O)) !== startSnap; }
   function backToOrder(){ leaving = true; location.replace('./'); }
@@ -413,6 +429,11 @@
     var rec = { id: editId || A.newId(), inputs: A.pickInputs(O), res: res, stamp: A.settingsStamp() };
     var i = editId ? A.findIndex(list, editId) : -1;
     if (i >= 0) list.items[i] = rec; else list.items.push(rec);
+    // a rate entered here becomes today's rate for the whole order
+    var newRate = false;
+    if (!(Number(list.rate) > 0) && Number(O.rate) > 0){ list.rate = O.rate; newRate = true; }
+    if (O.pal && !(Number(list.palRate) > 0) && Number(O.palRate) > 0){ list.palRate = O.palRate; newRate = true; }
+    if (newRate) A.repriceAll(list);
     A.saveOrder(list);
     backToOrder();
   });

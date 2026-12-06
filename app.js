@@ -185,9 +185,23 @@ var App = (function(){
 
   // ---------- the order (kept in this browser until a database is added) ----------
   function loadOrder(){
-    var OL = Object.assign({ customer:'', items:[] }, lsGet(KL) || {});
+    var raw = lsGet(KL) || {};
+    var OL = Object.assign({ customer:'', rate:'', palRate:'', items:[] }, raw);
     if (!Array.isArray(OL.items)) OL.items = [];
+    // orders saved before rates moved to the order screen: take today's rates from the items
+    if (!('rate' in raw) && OL.items.length){
+      OL.rate = OL.items[OL.items.length - 1].inputs.rate || '';
+      for (var i = OL.items.length - 1; i >= 0; i--){ if (OL.items[i].inputs.pal && OL.items[i].inputs.palRate){ OL.palRate = OL.items[i].inputs.palRate; break; } }
+    }
     return OL;
+  }
+  // put the order's rates into every item and work out its price again
+  function repriceAll(OL){
+    var stamp = settingsStamp();
+    OL.items.forEach(function(it){
+      it.inputs.rate = OL.rate; it.inputs.palRate = OL.palRate;
+      it.res = priceItem(it.inputs); it.stamp = stamp;
+    });
   }
   function saveOrder(OL){ lsSet(KL, OL); }
   var INPUT_KEYS = ['size','w','d','material','micron','pal','tape','print','qty','rate','palRate','cflap','clab'];
@@ -242,7 +256,7 @@ var App = (function(){
     clean:clean, r2:r2, fN:fN, fKg:fKg, fRs:fRs, fRs3:fRs3, key:key,
     labourFor:labourFor, calc:calc, $:$,
     setSync:setSync, when:when, pushShared:pushShared, pushError:pushError, loadShared:loadShared,
-    loadOrder:loadOrder, saveOrder:saveOrder, pickInputs:pickInputs, settingsStamp:settingsStamp,
+    loadOrder:loadOrder, saveOrder:saveOrder, repriceAll:repriceAll, pickInputs:pickInputs, settingsStamp:settingsStamp,
     findIndex:findIndex, newId:newId, priceItem:priceItem, askConfirm:askConfirm
   };
 })();
