@@ -18,10 +18,12 @@
   <div class="top-right">
     <p class="sync" id="syncTextHome" role="status" hidden></p>
     <button type="button" class="btn btn-primary" id="exportPdf" hidden>Print / Save PDF</button>
+    <button type="button" class="btn" id="shareWhatsapp" hidden>Share PDF on WhatsApp</button>
     <a class="btn" id="openSettings" href="settings.html">Settings</a>
   </div>
 </header>
 <main class="home">
+  <p class="share-notice" id="shareNotice" role="status" hidden><span id="shareMessage"></span> <a id="openWhatsapp" href="https://web.whatsapp.com/" target="_blank" rel="noopener noreferrer" hidden>Open WhatsApp Web</a></p>
   <section class="card order-head" aria-label="Order">
     <div class="oh-grid">
       <div class="f oh-cust"><label for="custName">Customer name</label><input id="custName" type="text" autocomplete="off" placeholder="Enter customer name"></div>
@@ -68,6 +70,7 @@
 </dialog>
 
 <script src="app.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
 <script>
 (function(){
   'use strict';
@@ -92,6 +95,8 @@
   function renderHome(){
     var items = OL.items, n = items.length;
     $('exportPdf').hidden = n === 0;
+    $('shareWhatsapp').hidden = n === 0;
+    if (!n) $('shareNotice').hidden = true;
     $('itemsEmpty').hidden = n > 0;
     $('itemsWrap').hidden = n === 0;
     $('grandBox').hidden = n === 0;
@@ -227,6 +232,92 @@
   window.addEventListener('afterprint', function(){
     document.body.classList.remove('printing-report');
     $('printReport').setAttribute('aria-hidden', 'true');
+  });
+
+  function makeSharePdf(){
+    if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('PDF library is unavailable.');
+    var pdf = new window.jspdf.jsPDF({ unit:'mm', format:'a4' });
+    var canvas = document.createElement('canvas');
+    canvas.width = 1240; canvas.height = 1754;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('PDF rendering is not supported in this browser.');
+    var margin = 85, y, page = 0, lineHeight = 42;
+    function startPage(){
+      if (page) pdf.addPage();
+      page++;
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#111'; ctx.textBaseline = 'top';
+      y = margin;
+    }
+    function finishPage(){ pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297); }
+    function line(text, bold){
+      ctx.font = (bold ? 'bold ' : '') + '28px Arial, sans-serif';
+      var chars = Array.from(String(text)), part = '';
+      chars.forEach(function(ch){
+        if (ch === '\n' || (part && ctx.measureText(part + ch).width > canvas.width - 2 * margin)){
+          if (y + lineHeight > canvas.height - margin){ finishPage(); startPage(); ctx.font = (bold ? 'bold ' : '') + '28px Arial, sans-serif'; }
+          ctx.fillText(part, margin, y); y += lineHeight; part = '';
+          if (ch === '\n') return;
+        }
+        part += ch;
+      });
+      if (y + lineHeight > canvas.height - margin){ finishPage(); startPage(); ctx.font = (bold ? 'bold ' : '') + '28px Arial, sans-serif'; }
+      ctx.fillText(part, margin, y); y += lineHeight;
+    }
+    startPage();
+    line('Price quotation', true);
+    var customer = String(OL.customer || '').trim();
+    if (customer) line('Customer: ' + customer);
+    line('Date: ' + new Date().toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }));
+    y += 20;
+    var totalQty = 0, totalWeight = 0, totalAmount = 0, pending = false;
+    OL.items.forEach(function(it, i){
+      var r = it.res;
+      line((i + 1) + '. ' + r.label, true);
+      line(r.desc);
+      line('Quantity: ' + r.qty.toLocaleString('en-IN') + ' pcs | Weight: ' + fN(r.kg, 4) + ' kg');
+      line('Amount: ' + (r.ok ? fRs(r.a.total) : 'Pending'));
+      y += 20;
+      totalQty += r.qty; totalWeight += r.kg;
+      if (r.ok) totalAmount += r.a.total; else pending = true;
+    });
+    line('Total', true);
+    line('Quantity: ' + totalQty.toLocaleString('en-IN') + ' pcs | Weight: ' + fN(totalWeight, 4) + ' kg');
+    line('Amount: ' + (pending ? 'Pending' : fRs(r2(totalAmount))), true);
+    finishPage();
+    return pdf;
+  }
+  function shareNotice(message, showLink){
+    $('shareMessage').textContent = message;
+    $('openWhatsapp').hidden = !showLink;
+    $('shareNotice').hidden = false;
+  }
+  function downloadForWhatsapp(pdf, message){
+    try {
+      pdf.save('price-quotation.pdf');
+      shareNotice(message + ' The PDF download has started; attach it to your customer’s chat in WhatsApp.', true);
+    } catch (error){
+      shareNotice('Could not download the PDF: ' + error.message, false);
+    }
+  }
+  $('shareWhatsapp').addEventListener('click', function(){
+    if (!OL.items.length) return;
+    $('shareNotice').hidden = true;
+    try {
+      var pdf = makeSharePdf(), blob = pdf.output('blob');
+      var file = typeof File === 'function' ? new File([blob], 'price-quotation.pdf', { type:'application/pdf' }) : null;
+      var data = { files:[file], title:'Price quotation' };
+      if (file && navigator.share && navigator.canShare && navigator.canShare(data)){
+        navigator.share(data).catch(function(error){
+          if (error.name === 'AbortError') return;
+          downloadForWhatsapp(pdf, 'Sharing failed.');
+        });
+      } else {
+        downloadForWhatsapp(pdf, 'Your browser cannot share PDF files directly.');
+      }
+    } catch (error){
+      shareNotice('Could not create or share the PDF: ' + error.message, false);
+    }
   });
 
   $('addItem').addEventListener('click', function(){ location.href = 'item.html'; });
