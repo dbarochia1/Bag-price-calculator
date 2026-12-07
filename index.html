@@ -10,16 +10,16 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header class="top">
+<header class="top order-top">
   <div>
     <h1>Bag price calculator</h1>
     <p>Order items, totals and grand total</p>
   </div>
   <div class="top-right">
     <p class="sync" id="syncTextHome" role="status" hidden></p>
-    <button type="button" class="btn btn-primary" id="exportPdf" hidden>Print / Save PDF</button>
-    <button type="button" class="btn" id="shareWhatsapp" hidden>Share PDF on WhatsApp</button>
     <a class="btn" id="openSettings" href="settings.html">Settings</a>
+    <button type="button" class="btn btn-primary" id="exportPdf" hidden>Print / Save PDF</button>
+    <button type="button" class="btn" id="shareWhatsapp" hidden>Share PDF</button>
   </div>
 </header>
 <main class="home">
@@ -237,53 +237,109 @@
   function makeSharePdf(){
     if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('PDF library is unavailable.');
     var pdf = new window.jspdf.jsPDF({ unit:'mm', format:'a4' });
+    var report = $('printReport');
+    renderReport();
+    report.classList.add('report-measure');
+    try {
+      return drawReportPdf(pdf, report);
+    } finally {
+      report.classList.remove('report-measure');
+    }
+  }
+
+  function drawReportPdf(pdf, report){
     var canvas = document.createElement('canvas');
     canvas.width = 1240; canvas.height = 1754;
     var ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('PDF rendering is not supported in this browser.');
-    var margin = 85, y, page = 0, lineHeight = 42;
+    var bounds = report.getBoundingClientRect();
+    var scale = canvas.width / bounds.width;
+    var pageHeight = canvas.height / scale;
+    var margin = parseFloat(getComputedStyle(report).paddingTop);
+    var bottom = pageHeight - margin, y, page = 0;
+    ctx.scale(scale, scale);
+
     function startPage(){
       if (page) pdf.addPage();
       page++;
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, bounds.width, pageHeight);
       ctx.fillStyle = '#111'; ctx.textBaseline = 'top';
       y = margin;
     }
     function finishPage(){ pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297); }
-    function line(text, bold){
-      ctx.font = (bold ? 'bold ' : '') + '28px Arial, sans-serif';
-      var chars = Array.from(String(text)), part = '';
-      chars.forEach(function(ch){
-        if (ch === '\n' || (part && ctx.measureText(part + ch).width > canvas.width - 2 * margin)){
-          if (y + lineHeight > canvas.height - margin){ finishPage(); startPage(); ctx.font = (bold ? 'bold ' : '') + '28px Arial, sans-serif'; }
-          ctx.fillText(part, margin, y); y += lineHeight; part = '';
-          if (ch === '\n') return;
-        }
-        part += ch;
-      });
-      if (y + lineHeight > canvas.height - margin){ finishPage(); startPage(); ctx.font = (bold ? 'bold ' : '') + '28px Arial, sans-serif'; }
-      ctx.fillText(part, margin, y); y += lineHeight;
+
+    function textLines(container){
+      var lines = [], walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT), node;
+      while ((node = walker.nextNode())){
+        var style = getComputedStyle(node.parentElement), range = document.createRange(), offset = 0, current = null;
+        Array.from(node.textContent).forEach(function(ch){
+          range.setStart(node, offset); offset += ch.length; range.setEnd(node, offset);
+          var rect = range.getBoundingClientRect();
+          if (!current || Math.abs(rect.top - current.top) > 1){
+            current = { text:'', x:rect.left - bounds.left, top:rect.top, height:rect.height,
+              font:style.fontStyle + ' ' + style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily };
+            lines.push(current);
+          }
+          current.text += ch;
+        });
+      }
+      return lines;
     }
+    function drawText(line, top){
+      ctx.font = line.font;
+      ctx.fillText(line.text, line.x, top);
+    }
+
     startPage();
-    line('Price quotation', true);
-    var customer = String(OL.customer || '').trim();
-    if (customer) line('Customer: ' + customer);
-    line('Date: ' + new Date().toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }));
-    y += 20;
-    var totalQty = 0, totalWeight = 0, totalAmount = 0, pending = false;
-    OL.items.forEach(function(it, i){
-      var r = it.res;
-      line((i + 1) + '. ' + r.label, true);
-      line(r.desc);
-      line('Quantity: ' + r.qty.toLocaleString('en-IN') + ' pcs | Weight: ' + fN(r.kg, 4) + ' kg');
-      line('Amount: ' + (r.ok ? fRs(r.a.total) : 'Pending'));
-      y += 20;
-      totalQty += r.qty; totalWeight += r.kg;
-      if (r.ok) totalAmount += r.a.total; else pending = true;
+    var table = report.querySelector('.report-table');
+    var intro = textLines(report.querySelector('.report-title')).concat(textLines(report.querySelector('.report-meta')));
+    var previousTop = bounds.top + margin;
+    intro.forEach(function(line){
+      y += line.top - previousTop;
+      if (y + line.height > bottom){ finishPage(); startPage(); }
+      drawText(line, y);
+      previousTop = line.top;
     });
-    line('Total', true);
-    line('Quantity: ' + totalQty.toLocaleString('en-IN') + ' pcs | Weight: ' + fN(totalWeight, 4) + ' kg');
-    line('Amount: ' + (pending ? 'Pending' : fRs(r2(totalAmount))), true);
+    y += table.getBoundingClientRect().top - previousTop;
+
+    var header = table.tHead.rows[0];
+    function drawRow(row, from, height){
+      var rect = row.getBoundingClientRect();
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, y, bounds.width, height); ctx.clip();
+      textLines(row).forEach(function(line){ drawText(line, y + line.top - rect.top - from); });
+      ctx.beginPath();
+      var left = rect.left - bounds.left, right = rect.right - bounds.left;
+      if (row.parentElement.tagName === 'TFOOT'){
+        ctx.strokeStyle = '#333'; ctx.lineWidth = 2;
+        ctx.moveTo(left, y - from + 1); ctx.lineTo(right, y - from + 1);
+      } else {
+        ctx.strokeStyle = row === header ? '#333' : '#bbb';
+        ctx.lineWidth = row === header ? 2 : 1;
+        ctx.moveTo(left, y + rect.height - from - ctx.lineWidth / 2);
+        ctx.lineTo(right, y + rect.height - from - ctx.lineWidth / 2);
+      }
+      ctx.stroke(); ctx.restore();
+      y += height;
+    }
+    function nextTablePage(){
+      finishPage(); startPage();
+      drawRow(header, 0, header.getBoundingClientRect().height);
+    }
+    var headerHeight = header.getBoundingClientRect().height;
+    var rows = Array.from(table.tBodies[0].rows).concat(Array.from(table.tFoot.rows));
+    if (y + headerHeight + rows[0].getBoundingClientRect().height > bottom){ finishPage(); startPage(); }
+    drawRow(header, 0, headerHeight);
+    rows.forEach(function(row){
+      var height = row.getBoundingClientRect().height, from = 0;
+      if (y + height > bottom && y > margin + headerHeight) nextTablePage();
+      while (from < height){
+        var part = Math.min(height - from, bottom - y);
+        drawRow(row, from, part);
+        from += part;
+        if (from < height) nextTablePage();
+      }
+    });
     finishPage();
     return pdf;
   }
