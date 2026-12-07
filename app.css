@@ -253,7 +253,8 @@ dialog::backdrop{ background:rgba(8,16,20,.55); }
   .top-right{ display:contents; }
   .top-right .sync{ order:3; flex-basis:100%; white-space:normal; text-align:left; font-size:12px; }
   .order-top > div:first-child{ flex-basis:calc(100% - 105px); }
-  .order-top #exportPdf, .order-top #shareWhatsapp{ flex:1 1 auto; min-width:0; margin-top:4px; padding:8px; font-size:14px; }
+  .order-top #exportPdf, .order-top #shareWhatsapp{ margin-top:4px; padding:8px; font-size:14px; }
+  .order-top #exportPdf{ margin-left:auto; }
   #itemView .top > div:first-child{ flex-basis:100%; }
   #itemView .top-right .btn{ flex:1 1 0; order:2; margin-top:4px; }
   #itemView .top{ column-gap:10px; }
