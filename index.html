@@ -7,10 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=20261216">
 </head>
 <body>
-<header class="top order-top">
+<header class="top">
   <div>
     <h1>Bag price calculator</h1>
     <p>Order items, totals and grand total</p>
@@ -18,17 +18,14 @@
   <div class="top-right">
     <p class="sync" id="syncTextHome" role="status" hidden></p>
     <a class="btn" id="openSettings" href="settings.html">Settings</a>
-    <button type="button" class="btn btn-primary" id="exportPdf" hidden>Print / Save PDF</button>
-    <button type="button" class="btn" id="shareWhatsapp" hidden>Share PDF</button>
   </div>
 </header>
 <main class="home">
-  <p class="share-notice" id="shareNotice" role="status" hidden><span id="shareMessage"></span> <a id="openWhatsapp" href="https://web.whatsapp.com/" target="_blank" rel="noopener noreferrer" hidden>Open WhatsApp Web</a></p>
   <section class="card order-head" aria-label="Order">
     <div class="oh-grid">
       <div class="f oh-cust"><label for="custName">Customer name</label><input id="custName" type="text" autocomplete="off" placeholder="Enter customer name"></div>
-      <div class="f"><label for="oRate">Plastic rate (₹ per kg)</label><input id="oRate" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter rate"></div>
-      <div class="f"><label for="oPalRate">Pal rate (₹ per kg)</label><input id="oPalRate" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter rate"></div>
+      <div class="f"><label for="oRate">Today’s plastic rate (₹ per kg)</label><input id="oRate" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter rate"></div>
+      <div class="f"><label for="oPalRate">Today’s pal rate (₹ per kg)</label><input id="oPalRate" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter rate"></div>
       <div class="oh-btns">
         <button type="button" class="btn" id="newOrder">New order</button>
         <button type="button" class="btn btn-primary" id="addItem">+ Add item</button>
@@ -57,7 +54,6 @@
     <div class="gstats" id="gStats"></div>
   </section>
 </main>
-<section id="printReport" class="print-report" aria-hidden="true"></section>
 
 <dialog id="confirmDlg" aria-labelledby="cfMsg">
   <div class="cf-body">
@@ -69,8 +65,7 @@
   </div>
 </dialog>
 
-<script src="app.js"></script>
-<script src="vendor/jspdf.umd.min.js"></script>
+<script src="app.js?v=20261216"></script>
 <script>
 (function(){
   'use strict';
@@ -94,9 +89,6 @@
 
   function renderHome(){
     var items = OL.items, n = items.length;
-    $('exportPdf').hidden = n === 0;
-    $('shareWhatsapp').hidden = n === 0;
-    if (!n) $('shareNotice').hidden = true;
     $('itemsEmpty').hidden = n > 0;
     $('itemsWrap').hidden = n === 0;
     $('grandBox').hidden = n === 0;
@@ -176,206 +168,6 @@
       .forEach(function(p){ var sp = el('span'); sp.appendChild(el('b', '', p[0])); sp.appendChild(document.createTextNode(p[1])); gs.appendChild(sp); });
   }
 
-  function renderReport(){
-    var report = $('printReport'), totalQty = 0, totalWeight = 0, totalAmount = 0, pending = false;
-    report.textContent = '';
-    report.appendChild(el('h1', 'report-title', 'Price quotation'));
-    var meta = el('div', 'report-meta');
-    var customer = String(OL.customer || '').trim();
-    if (customer) meta.appendChild(el('p', '', 'Customer: ' + customer));
-    meta.appendChild(el('p', '', 'Date: ' + new Date().toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' })));
-    report.appendChild(meta);
-
-    var table = document.createElement('table');
-    table.className = 'report-table';
-    var head = document.createElement('thead'), headRow = document.createElement('tr');
-    ['Item', 'Details', 'Quantity', 'Weight (kg)', 'Amount'].forEach(function(label){
-      headRow.appendChild(el('th', '', label));
-    });
-    head.appendChild(headRow); table.appendChild(head);
-    var body = document.createElement('tbody');
-    OL.items.forEach(function(it, i){
-      var r = it.res, row = document.createElement('tr');
-      row.appendChild(el('td', '', (i + 1) + '. ' + r.label));
-      row.appendChild(el('td', '', r.desc));
-      row.appendChild(el('td', 'report-number', r.qty.toLocaleString('en-IN') + ' pcs'));
-      row.appendChild(el('td', 'report-number', fN(r.kg, 4)));
-      row.appendChild(el('td', 'report-number', r.ok ? fRs(r.a.total) : 'Pending'));
-      totalQty += r.qty;
-      totalWeight += r.kg;
-      if (r.ok) totalAmount += r.a.total;
-      else pending = true;
-      body.appendChild(row);
-    });
-    table.appendChild(body);
-    var foot = document.createElement('tfoot'), totalRow = document.createElement('tr');
-    totalRow.appendChild(el('td', '', 'Total'));
-    totalRow.appendChild(el('td', '', ''));
-    totalRow.appendChild(el('td', 'report-number', totalQty.toLocaleString('en-IN') + ' pcs'));
-    totalRow.appendChild(el('td', 'report-number', fN(totalWeight, 4)));
-    totalRow.appendChild(el('td', 'report-number', pending ? 'Pending' : fRs(r2(totalAmount))));
-    foot.appendChild(totalRow);
-    table.appendChild(foot); report.appendChild(table);
-  }
-
-  $('exportPdf').addEventListener('click', function(){
-    if (!OL.items.length) return;
-    if (typeof window.print !== 'function'){
-      A.setSync('PDF export is not supported in this browser.', true);
-      return;
-    }
-    renderReport();
-    document.body.classList.add('printing-report');
-    $('printReport').setAttribute('aria-hidden', 'false');
-    window.print();
-  });
-  window.addEventListener('afterprint', function(){
-    document.body.classList.remove('printing-report');
-    $('printReport').setAttribute('aria-hidden', 'true');
-  });
-
-  function makeSharePdf(){
-    if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('PDF library is unavailable.');
-    var pdf = new window.jspdf.jsPDF({ unit:'mm', format:'a4' });
-    var report = $('printReport');
-    renderReport();
-    report.classList.add('report-measure');
-    try {
-      return drawReportPdf(pdf, report);
-    } finally {
-      report.classList.remove('report-measure');
-    }
-  }
-
-  function drawReportPdf(pdf, report){
-    var canvas = document.createElement('canvas');
-    canvas.width = 1240; canvas.height = 1754;
-    var ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('PDF rendering is not supported in this browser.');
-    var bounds = report.getBoundingClientRect();
-    var scale = canvas.width / bounds.width;
-    var pageHeight = canvas.height / scale;
-    var margin = parseFloat(getComputedStyle(report).paddingTop);
-    var bottom = pageHeight - margin, y, page = 0;
-    ctx.scale(scale, scale);
-
-    function startPage(){
-      if (page) pdf.addPage();
-      page++;
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, bounds.width, pageHeight);
-      ctx.fillStyle = '#111'; ctx.textBaseline = 'top';
-      y = margin;
-    }
-    function finishPage(){ pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297); }
-
-    function textLines(container){
-      var lines = [], walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT), node;
-      while ((node = walker.nextNode())){
-        var style = getComputedStyle(node.parentElement), range = document.createRange(), offset = 0, current = null;
-        Array.from(node.textContent).forEach(function(ch){
-          range.setStart(node, offset); offset += ch.length; range.setEnd(node, offset);
-          var rect = range.getBoundingClientRect();
-          if (!current || Math.abs(rect.top - current.top) > 1){
-            current = { text:'', x:rect.left - bounds.left, top:rect.top, height:rect.height,
-              font:style.fontStyle + ' ' + style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily };
-            lines.push(current);
-          }
-          current.text += ch;
-        });
-      }
-      return lines;
-    }
-    function drawText(line, top){
-      ctx.font = line.font;
-      ctx.fillText(line.text, line.x, top);
-    }
-
-    startPage();
-    var table = report.querySelector('.report-table');
-    var intro = textLines(report.querySelector('.report-title')).concat(textLines(report.querySelector('.report-meta')));
-    var previousTop = bounds.top + margin;
-    intro.forEach(function(line){
-      y += line.top - previousTop;
-      if (y + line.height > bottom){ finishPage(); startPage(); }
-      drawText(line, y);
-      previousTop = line.top;
-    });
-    y += table.getBoundingClientRect().top - previousTop;
-
-    var header = table.tHead.rows[0];
-    function drawRow(row, from, height){
-      var rect = row.getBoundingClientRect();
-      ctx.save();
-      ctx.beginPath(); ctx.rect(0, y, bounds.width, height); ctx.clip();
-      textLines(row).forEach(function(line){ drawText(line, y + line.top - rect.top - from); });
-      ctx.beginPath();
-      var left = rect.left - bounds.left, right = rect.right - bounds.left;
-      if (row.parentElement.tagName === 'TFOOT'){
-        ctx.strokeStyle = '#333'; ctx.lineWidth = 2;
-        ctx.moveTo(left, y - from + 1); ctx.lineTo(right, y - from + 1);
-      } else {
-        ctx.strokeStyle = row === header ? '#333' : '#bbb';
-        ctx.lineWidth = row === header ? 2 : 1;
-        ctx.moveTo(left, y + rect.height - from - ctx.lineWidth / 2);
-        ctx.lineTo(right, y + rect.height - from - ctx.lineWidth / 2);
-      }
-      ctx.stroke(); ctx.restore();
-      y += height;
-    }
-    function nextTablePage(){
-      finishPage(); startPage();
-      drawRow(header, 0, header.getBoundingClientRect().height);
-    }
-    var headerHeight = header.getBoundingClientRect().height;
-    var rows = Array.from(table.tBodies[0].rows).concat(Array.from(table.tFoot.rows));
-    if (y + headerHeight + rows[0].getBoundingClientRect().height > bottom){ finishPage(); startPage(); }
-    drawRow(header, 0, headerHeight);
-    rows.forEach(function(row){
-      var height = row.getBoundingClientRect().height, from = 0;
-      if (y + height > bottom && y > margin + headerHeight) nextTablePage();
-      while (from < height){
-        var part = Math.min(height - from, bottom - y);
-        drawRow(row, from, part);
-        from += part;
-        if (from < height) nextTablePage();
-      }
-    });
-    finishPage();
-    return pdf;
-  }
-  function shareNotice(message, showLink){
-    $('shareMessage').textContent = message;
-    $('openWhatsapp').hidden = !showLink;
-    $('shareNotice').hidden = false;
-  }
-  function downloadForWhatsapp(pdf, message){
-    try {
-      pdf.save('price-quotation.pdf');
-      shareNotice(message + ' The PDF download has started; attach it to your customer’s chat in WhatsApp.', true);
-    } catch (error){
-      shareNotice('Could not download the PDF: ' + error.message, false);
-    }
-  }
-  $('shareWhatsapp').addEventListener('click', function(){
-    if (!OL.items.length) return;
-    $('shareNotice').hidden = true;
-    try {
-      var pdf = makeSharePdf(), blob = pdf.output('blob');
-      var file = typeof File === 'function' ? new File([blob], 'price-quotation.pdf', { type:'application/pdf' }) : null;
-      var data = { files:[file], title:'Price quotation' };
-      if (file && navigator.share && navigator.canShare && navigator.canShare(data)){
-        navigator.share(data).catch(function(error){
-          if (error.name === 'AbortError') return;
-          downloadForWhatsapp(pdf, 'Sharing failed.');
-        });
-      } else {
-        downloadForWhatsapp(pdf, 'Your browser cannot share PDF files directly.');
-      }
-    } catch (error){
-      shareNotice('Could not create or share the PDF: ' + error.message, false);
-    }
-  });
-
   $('addItem').addEventListener('click', function(){ location.href = 'item.html'; });
   function onAction(e){
     var b = e.target.closest('button[data-act]'); if (!b) return;
@@ -412,7 +204,6 @@
   function showRates(){ $('oRate').value = OL.rate || ''; $('oPalRate').value = OL.palRate || ''; }
   function onRate(){
     OL.rate = $('oRate').value; OL.palRate = $('oPalRate').value;
-    A.setRates(OL.rate, OL.palRate);
     A.repriceAll(OL); saveList(); renderHome();
   }
   $('oRate').addEventListener('input', onRate);
@@ -421,15 +212,11 @@
   $('custName').value = OL.customer || '';
   showRates();
   renderHome();
-  A.loadShared(function(){
-    OL = A.loadOrder();
-    showRates();
-    renderHome();
-  });
+  A.loadShared(renderHome);
 
   // keep this screen up to date when settings or the order change in another tab
   window.addEventListener('storage', function(e){
-    if (e.key === A.KS){ A.reloadSettings(); OL = A.loadOrder(); showRates(); renderHome(); }
+    if (e.key === A.KS){ A.reloadSettings(); renderHome(); }
     else if (e.key === A.KL){ OL = A.loadOrder(); $('custName').value = OL.customer || ''; showRates(); renderHome(); }
   });
   // coming back with the browser's Back button: show the latest order

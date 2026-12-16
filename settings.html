@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=20261216">
 </head>
 <body class="setup">
 <main class="setup-page" aria-labelledby="settingsHeading">
@@ -89,7 +89,7 @@
   </div>
 </main>
 
-<script src="app.js"></script>
+<script src="app.js?v=20261216"></script>
 <script>
 (function(){
   'use strict';
@@ -258,7 +258,7 @@
     G.repo = $('gRepo').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '');
     G.token = $('gToken').value.trim();
     lsSet(KG, G);
-    S = cleanSettings(Object.assign({}, S, r.value));
+    S = cleanSettings(r.value);
     O.palMicron = S.palMicron;
     var canPush = onPages && !!G.token && /^[^\/\s]+\/[^\/\s]+$/.test(G.repo);
     S.updatedAt = canPush ? Date.now() : prevT;
