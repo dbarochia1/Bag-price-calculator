@@ -178,33 +178,6 @@ table.items{ width:100%; border-collapse:collapse; font-variant-numeric:tabular-
 .icard .sub{ font-size:12.5px; color:var(--muted); }
 /* the items table needs a laptop-wide screen; narrower screens show cards (two columns on tablets) */
 .home > *{ min-width:0; }
-.print-report{
-  display:none;
-  color:#111;
-  font-family:Arial, sans-serif;
-  font-size:10.5pt;
-  padding:14mm;
-  box-decoration-break:clone;
-  -webkit-box-decoration-break:clone;
-}
-.print-report.report-measure{ display:block; position:fixed; top:0; left:-10000px; width:210mm; }
-.report-title{ margin:0 0 16px; font-size:18pt; }
-.report-meta{ margin-bottom:22px; }
-.report-meta p{ margin:3px 0; }
-.report-table{ width:100%; border-collapse:collapse; }
-.report-table th, .report-table td{ padding:8px 6px; border-bottom:1px solid #bbb; text-align:left; vertical-align:top; }
-.report-table th{ border-bottom:2px solid #333; }
-.report-table .report-number, .report-table th:nth-child(n+3){ text-align:right; white-space:nowrap; }
-.report-table tfoot td{ border-top:2px solid #333; border-bottom:0; font-weight:700; }
-.report-table tr{ break-inside:avoid; }
-.share-notice{ margin:0; padding:10px 14px; border:1px solid var(--note-line); border-radius:10px; background:var(--note); }
-.share-notice a{ color:var(--accent); font-weight:600; }
-@page quotation{ margin:0; }
-@media print{
-  body.printing-report{ background:#fff !important; color:#111 !important; page:quotation; }
-  body.printing-report > :not(#printReport){ display:none !important; }
-  body.printing-report #printReport{ display:block !important; }
-}
 @media (max-width:1140px){
   .tablewrap{ display:none !important; }
   .cards{ display:grid; gap:8px; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); align-items:start; }
@@ -244,7 +217,7 @@ dialog::backdrop{ background:rgba(8,16,20,.55); }
 .rm:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .err{ color:var(--error); font-weight:600; margin:0 0 10px; }
 .sync{ margin:3px 0 0; font-size:13px; font-weight:600; color:var(--accent); }
-.top-right{ display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:12px; min-width:0; }
+.top-right{ display:flex; align-items:center; gap:12px; min-width:0; }
 .top-right .sync{ margin:0; text-align:right; white-space:nowrap; }
 @media (max-width:639px){
   /* phone: status message goes on its own line under the title, not squeezed beside the button */
@@ -252,12 +225,9 @@ dialog::backdrop{ background:rgba(8,16,20,.55); }
   .top > div:first-child{ flex:1 1 auto; min-width:0; }
   .top-right{ display:contents; }
   .top-right .sync{ order:3; flex-basis:100%; white-space:normal; text-align:left; font-size:12px; }
-  .order-top > div:first-child{ flex-basis:calc(100% - 105px); }
-  .order-top #exportPdf, .order-top #shareWhatsapp{ margin-top:4px; padding:8px; font-size:14px; }
-  .order-top #exportPdf{ margin-left:auto; }
-  #itemView .top > div:first-child{ flex-basis:100%; }
-  #itemView .top-right .btn{ flex:1 1 0; order:2; margin-top:4px; }
-  #itemView .top{ column-gap:10px; }
+  .item-page .top > div:first-child{ flex-basis:100%; }
+  .item-page .top-right .btn{ flex:1 1 0; order:2; margin-top:4px; }
+  .item-page .top{ column-gap:10px; }
   .top p{ font-size:13px; }
   /* labels and notes on one line */
   .f > label, .f > legend{ font-size:13px; }
@@ -314,6 +284,23 @@ a.btn{ text-decoration:none; display:inline-block; }
 .ratebox input.locked:focus-visible{ outline:none; }
 .hint.need{ color:var(--error); font-weight:600; }
 .items td.need{ color:var(--error); font-family:var(--font); font-size:13.5px; font-weight:600; }
+
+/* ----- Bag micron: regular choices + "Other" ----- */
+#micronSeg label{ flex:1 1 0; }
+#micronSeg .other{ flex:1.6 1 0; }
+.seg .other input.micro{ position:static; opacity:1; inset:auto; width:100%; height:100%; min-height:0; border:0; border-radius:6px; background:transparent;
+  text-align:center; font-family:var(--font-num); font-size:16px; font-weight:600; color:var(--muted); padding:5px 0; cursor:text; }
+.seg .other input.micro::placeholder{ color:var(--muted); font-weight:600; opacity:1; }
+.seg .other.on input.micro{ background:var(--accent); color:var(--accent-ink); }
+.seg .other.on input.micro::placeholder{ color:rgba(255,255,255,.75); }
+.seg .other input.micro:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.seg .other input.micro::-webkit-outer-spin-button, .seg .other input.micro::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+.seg .other input.micro{ -moz-appearance:textfield; appearance:textfield; }
+.need-micron{ font-size:13px; font-weight:600; color:var(--error); margin-top:3px; }
+/* item screen: a little tighter so the extra Bag micron row still fits one laptop screen */
+.item-page .inputs{ row-gap:4px; }
+.item-page .inputs .f > label, .item-page .inputs .f > legend{ margin-bottom:1px; }
+.item-page #orderHeading{ margin-bottom:2px !important; }
 
 /* ----- Settings page ----- */
 .dlg-foot{ justify-content:flex-end; }

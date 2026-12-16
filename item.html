@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="app.css">
 </head>
-<body>
+<body class="item-page">
 <header class="top">
   <div>
     <h1 id="itemTitle">Add item</h1>
@@ -28,10 +28,21 @@
     <section class="card" aria-labelledby="orderHeading">
       <h2 id="orderHeading" style="margin-bottom:4px">Order details</h2>
       <div class="inputs">
-        <div class="f">
+        <div class="f wide">
           <label for="size">Bag size <span class="palmic"><span class="long">(W × D + flap, inch)</span><span class="short">(W×D+flap, in)</span></span></label>
           <select id="size"></select>
         </div>
+        <div class="custom" id="customRow" hidden>
+          <label class="mini-f"><span>Width (in)</span><input id="cw" type="number" inputmode="decimal" min="0" step="any"></label>
+          <label class="mini-f"><span>Depth (in)</span><input id="cd" type="number" inputmode="decimal" min="0" step="any"></label>
+          <label class="mini-f"><span>Flap (in)</span><input id="cf" type="number" inputmode="decimal" min="0" step="any"></label>
+          <label class="mini-f"><span>Labour & profit ₹</span><input id="cl" type="number" inputmode="decimal" min="0" step="any" placeholder="25" title="Labour & profit, ₹ per 1000 bags" aria-label="Labour & profit, ₹ per 1000 bags"></label>
+        </div>
+        <fieldset class="f wide" id="micronField">
+          <legend>Bag micron</legend>
+          <div class="seg" id="micronSeg"></div>
+          <div class="need-micron" id="microHint" hidden>Type the bag micron, for example 24</div>
+        </fieldset>
         <fieldset class="f">
           <legend>Material</legend>
           <div class="seg">
@@ -39,16 +50,10 @@
             <label><input type="radio" name="material" value="ldpe"><span>LDPE</span></label>
           </div>
         </fieldset>
-        <div class="custom" id="customRow" hidden>
-          <label class="mini-f"><span>Width (in)</span><input id="cw" type="number" inputmode="decimal" min="0" step="any"></label>
-          <label class="mini-f"><span>Depth (in)</span><input id="cd" type="number" inputmode="decimal" min="0" step="any"></label>
-          <label class="mini-f"><span>Flap (in)</span><input id="cf" type="number" inputmode="decimal" min="0" step="any"></label>
-          <label class="mini-f"><span>Labour & profit ₹</span><input id="cl" type="number" inputmode="decimal" min="0" step="any" placeholder="25" title="Labour & profit, ₹ per 1000 bags" aria-label="Labour & profit, ₹ per 1000 bags"></label>
+        <div class="f">
+          <label for="qty">Quantity (pieces)</label>
+          <input id="qty" type="number" inputmode="numeric" min="1" step="1" placeholder="1000">
         </div>
-        <fieldset class="f" id="micronField">
-          <legend>Bag micron</legend>
-          <div class="seg" id="micronSeg"></div>
-        </fieldset>
         <fieldset class="f">
           <legend>Pal<span class="palmic" id="palMicRow" hidden> (<span id="palMic">25</span> micron)</span></legend>
           <div class="seg">
@@ -63,10 +68,6 @@
             <label><input type="radio" name="tape" value="no"><span>Without</span></label>
           </div>
         </fieldset>
-        <div class="f">
-          <label for="qty">Quantity (pieces)</label>
-          <input id="qty" type="number" inputmode="numeric" min="1" step="1" placeholder="1000">
-        </div>
         <fieldset class="f wide">
           <legend>Printing</legend>
           <div class="seg">
@@ -186,17 +187,45 @@
     if (O.size !== 'custom' && keys.indexOf(O.size) < 0){ O.size = keys[0]; O.w = S.sizes[0].w; O.d = S.sizes[0].d; }
     sel.value = O.size;
   }
+  // Bag micron: the regular choices from Settings, plus "Other" for a one-off thickness typed for this item
   function buildMicronSeg(){
     var seg = $('micronSeg'); seg.textContent = '';
-    if (S.microns.indexOf(Number(O.micron)) < 0) O.micron = S.microns[0];
+    var inList = S.microns.indexOf(Number(O.micron)) >= 0;
+    if (!O.mOther && !inList){
+      if (Number(O.micron) > 0) O.mOther = true;        // an item saved with a micron that isn't in the list
+      else O.micron = S.microns[0];
+    }
+    if (O.mOther && inList) O.mOther = false;            // the typed value is now a regular choice
     S.microns.forEach(function(m){
       var l = document.createElement('label');
       var i = document.createElement('input'); i.type = 'radio'; i.name = 'micron'; i.value = String(m);
-      if (Number(O.micron) === m) i.checked = true;
+      if (!O.mOther && Number(O.micron) === m) i.checked = true;
       var s = document.createElement('span'); s.textContent = fN(m);
       l.appendChild(i); l.appendChild(s); seg.appendChild(l);
     });
-    $('micronField').style.gridColumn = S.microns.length > 3 ? '1 / -1' : '';
+    var ol = document.createElement('label'); ol.className = 'other' + (O.mOther ? ' on' : '');
+    var oi = document.createElement('input');
+    oi.type = 'number'; oi.className = 'micro'; oi.id = 'microOther'; oi.inputMode = 'decimal'; oi.min = '0'; oi.step = 'any';
+    oi.setAttribute('aria-label', 'Other bag micron');
+    if (O.mOther && Number(O.micron) > 0) oi.value = O.micron;
+    ol.appendChild(oi); seg.appendChild(ol);
+    oi.addEventListener('focus', chooseOther);
+    oi.addEventListener('input', function(){ O.mOther = true; O.micron = Number(oi.value) > 0 ? Number(oi.value) : 0; showOther(); saveOrder(); render(); });
+    showOther();
+  }
+  function chooseOther(){
+    if (O.mOther) return;
+    O.mOther = true;
+    var v = Number($('microOther').value);
+    O.micron = v > 0 ? v : 0;
+    document.querySelectorAll('input[name="micron"]').forEach(function(r){ r.checked = false; });
+    showOther(); saveOrder(); render();
+  }
+  function showOther(){
+    var oi = $('microOther'); if (!oi) return;
+    oi.parentNode.classList.toggle('on', !!O.mOther);
+    oi.placeholder = 'Other';   // short so it always fits; the red hint below explains what to type
+    $('microHint').hidden = !(O.mOther && !(Number(O.micron) > 0));
   }
   function setRadio(name, value){
     var els = document.querySelectorAll('input[name="' + name + '"]');
@@ -270,10 +299,10 @@
     var valid = O.w > 0 && O.d > 0 && O.micron > 0;
     if (!valid){
       $('diagram').textContent = '';
-      $('diagramCap').textContent = 'Enter the bag width and depth.';
+      $('diagramCap').textContent = O.w > 0 && O.d > 0 ? '' : 'Enter the bag width and depth.';
       $('sLabel').textContent = 'Price';
       $('sBig').textContent = '—'; $('sSub').hidden = true;
-      $('sNeed').hidden = false; $('sNeed').textContent = 'Enter the bag width and depth.';
+      $('sNeed').hidden = false; $('sNeed').textContent = O.w > 0 && O.d > 0 ? 'Enter the bag micron to see the price.' : 'Enter the bag width and depth.';
       fill($('weightRows'), []); fill($('priceRows'), []);
       $('saveItem').disabled = true;
       return;
@@ -374,7 +403,7 @@
     var t = e.target;
     if (!t || t.type !== 'radio') return;
     if (t.name === 'material') O.material = t.value;
-    else if (t.name === 'micron') O.micron = Number(t.value);
+    else if (t.name === 'micron'){ O.micron = Number(t.value); O.mOther = false; $('microOther').value = ''; showOther(); }
     else if (t.name === 'pal'){
       O.pal = t.value === 'yes';
       if (O.pal){ O.palMicron = S.palMicron; }
@@ -394,10 +423,7 @@
   function applySettings(){
     S = A.S;
     O.palMicron = S.palMicron;
-    if (Number(S.rate) > 0) O.rate = S.rate;
-    if (Number(S.palRate) > 0) O.palRate = S.palRate;
     syncInputs(); render();
-    lockRates();
   }
 
   // ---------- title, Save item and Cancel ----------
@@ -436,7 +462,6 @@
     var newRate = false;
     if (!(Number(list.rate) > 0) && Number(O.rate) > 0){ list.rate = O.rate; newRate = true; }
     if (O.pal && !(Number(list.palRate) > 0) && Number(O.palRate) > 0){ list.palRate = O.palRate; newRate = true; }
-    if (newRate) A.setRates(list.rate, list.palRate);
     if (newRate) A.repriceAll(list);
     A.saveOrder(list);
     backToOrder();

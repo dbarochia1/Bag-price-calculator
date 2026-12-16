@@ -6,9 +6,9 @@ var App = (function(){
   var DEFAULTS = {
     flap: 1, kPP: 1705, kLDPE: 1685, microns: [29, 37, 51], palMicron: 25,
     labourPer1000: 25, print2: 40, print4: 60, print6: 80, tapeRate: 3, tapeUnit: 'per1000', wastagePct: 0,
-    sizes: [[4,5],[4,8],[5,6],[5,8]], rate: '', palRate: ''
+    sizes: [[4,5],[4,8],[5,6],[5,8]]
   };
-  var ODEF = { size:'4x5', w:4, d:5, material:'pp', micron:29, pal:false, palMicron:'', tape:true, rate:'', qty:1000, cflap:1, clab:25, palRate:'', print:0 };
+  var ODEF = { size:'4x5', w:4, d:5, material:'pp', micron:29, pal:false, palMicron:'', tape:true, rate:'', qty:1000, cflap:1, clab:25, palRate:'', print:0, mOther:false };
   var KS = 'bagcalc.settings.v1', KG = 'bagcalc.github.v1', KL = 'bagcalc.orderlist.v1';
 
   function lsGet(k){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } }
@@ -32,8 +32,6 @@ var App = (function(){
     o.tapeRate = nonNeg(x.tapeRate, d.tapeRate);
     o.tapeUnit = ['per1000','meter','inch'].indexOf(x.tapeUnit) >= 0 ? x.tapeUnit : d.tapeUnit;
     o.wastagePct = nonNeg(x.wastagePct, d.wastagePct);
-    o.rate = cleanRate(x.rate);
-    o.palRate = cleanRate(x.palRate);
     o.sizes = Array.isArray(x.sizes) ? x.sizes.map(function(p){
       if (Array.isArray(p)) return { w:Number(p[0]), d:Number(p[1]), labour: p.length > 2 ? Number(p[2]) : NaN, flap: p.length > 3 ? Number(p[3]) : NaN };
       if (p && typeof p === 'object') return { w:Number(p.w), d:Number(p.d), labour:Number(p.labour), flap:Number(p.flap) };
@@ -51,16 +49,6 @@ var App = (function(){
   var S = cleanSettings(Object.assign({}, DEFAULTS, lsGet(KS) || {}));
   function reloadSettings(){ S = cleanSettings(Object.assign({}, DEFAULTS, lsGet(KS) || {})); return S; }
   function setS(x){ S = x; }
-  function cleanRate(v){
-    if (v === '' || v == null) return '';
-    var n = Number(v);
-    return isFinite(n) && n > 0 ? String(n) : '';
-  }
-  function setRates(rate, palRate){
-    S.rate = cleanRate(rate);
-    S.palRate = cleanRate(palRate);
-    lsSet(KS, S);
-  }
 
   // GitHub sharing: repository and token are kept on this device only
   var G = Object.assign({ repo:'', token:'' }, lsGet(KG) || {});
@@ -185,10 +173,7 @@ var App = (function(){
         if (!remote){ setSync('No shared settings on GitHub yet. This device’s settings are used.', false); return; }
         var rT = Number(remote.updatedAt) || 0, lT = Number(S.updatedAt) || 0;
         if (rT >= lT){
-          S = cleanSettings(Object.assign({}, remote, {
-            rate: S.rate || remote.rate,
-            palRate: S.palRate || remote.palRate
-          }));
+          S = cleanSettings(remote);
           lsSet(KS, S);
           if (onApply) onApply();
         }
@@ -208,10 +193,6 @@ var App = (function(){
       OL.rate = OL.items[OL.items.length - 1].inputs.rate || '';
       for (var i = OL.items.length - 1; i >= 0; i--){ if (OL.items[i].inputs.pal && OL.items[i].inputs.palRate){ OL.palRate = OL.items[i].inputs.palRate; break; } }
     }
-    var ratesChanged = false;
-    if (Number(S.rate) > 0 && String(OL.rate) !== S.rate){ OL.rate = S.rate; ratesChanged = true; }
-    if (Number(S.palRate) > 0 && String(OL.palRate) !== S.palRate){ OL.palRate = S.palRate; ratesChanged = true; }
-    if (ratesChanged){ repriceAll(OL); saveOrder(OL); }
     return OL;
   }
   // put the order's rates into every item and work out its price again
@@ -223,7 +204,7 @@ var App = (function(){
     });
   }
   function saveOrder(OL){ lsSet(KL, OL); }
-  var INPUT_KEYS = ['size','w','d','material','micron','pal','tape','print','qty','rate','palRate','cflap','clab'];
+  var INPUT_KEYS = ['size','w','d','material','micron','mOther','pal','tape','print','qty','rate','palRate','cflap','clab'];
   function pickInputs(o){ var x = {}; INPUT_KEYS.forEach(function(k){ x[k] = o[k]; }); return x; }
   function settingsStamp(){ return JSON.stringify([S.sizes, S.tapeRate, S.tapeUnit, S.wastagePct, S.palMicron, S.kPP, S.kLDPE, S.print2, S.print4, S.print6]); }
   function findIndex(OL, id){ for (var i = 0; i < OL.items.length; i++) if (OL.items[i].id === id) return i; return -1; }
@@ -269,7 +250,7 @@ var App = (function(){
 
   return {
     DEFAULTS:DEFAULTS, ODEF:ODEF, KS:KS, KG:KG, KL:KL,
-    lsGet:lsGet, lsSet:lsSet, cleanSettings:cleanSettings, reloadSettings:reloadSettings, setS:setS, setRates:setRates,
+    lsGet:lsGet, lsSet:lsSet, cleanSettings:cleanSettings, reloadSettings:reloadSettings, setS:setS,
     get S(){ return S; },
     G:G, onPages:onPages,
     clean:clean, r2:r2, fN:fN, fKg:fKg, fRs:fRs, fRs3:fRs3, key:key,
